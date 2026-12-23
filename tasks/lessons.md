@@ -50,3 +50,7 @@ Patterns learned (from research, reviews, and corrections). Each has a rule to p
     foreground, then start the long job.
 19. **Changing the Pages custom domain through the API commits to the branch** ("Delete CNAME" / "Create
     CNAME"). Rule: pull before the next push.
+20. **A DMG window is sized to its background, and Finder counts the title bar in that height.** Window
+    width/height settings were ignored and the bottom ~28 points were hidden, cutting the Read Me in half.
+    Rule: own background image, everything drawn above the bottom 30 points, layout checked by asking Finder
+    for the window size and item positions (this terminal can't take screenshots).
