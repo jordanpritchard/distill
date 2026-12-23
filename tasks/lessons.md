@@ -1,0 +1,43 @@
+# Lessons — read at the start of every Distill session
+
+Patterns learned (from research, reviews, and corrections). Each has a rule to prevent repeats.
+
+1. **SEC `fy`/`fp` describe the filing, not the fact.** A 10-K repeats prior years as comparatives with the new
+   filing's `fy`. Rule: identify a value's period only by its `start`/`end` dates and the filing's anchor date.
+2. **JS numbers are not verbatim.** `JSON.parse` turns `0.10` into `0.1` and loses digits past 2^53;
+   `Intl.NumberFormat` rounds. Rule: keep every SEC value as its source text; format with string operations only.
+3. **`new Date("YYYY-MM-DD")` is UTC midnight** and shows the previous day in US time zones. Rule: format date
+   strings directly; never round-trip them through `Date` for display.
+4. **Any free text from an AI can smuggle a number** ("doubled", "four hundred billion"). Rule: the AI returns
+   only structured choices; Distill writes all display text. Interpretation (opt-in) refers to numbers only by
+   placeholders.
+5. **Chart axes are calculated numbers.** Rule: no charts with numeric axes in a verbatim-only product.
+6. **The 1,000 "recent" filings can cover only months for heavy filers** (banks file thousands of 424B2s).
+   Rule: never make period logic depend on the submissions list; derive anchors from the facts themselves.
+7. **Never point a test runner at `/`.** `vitest --root /` tried to crawl the whole disk and had to be killed.
+   Rule: debug scripts go inside the project (e.g. `test/tmp/`, deleted after) and run with the project root.
+8. **Don't assume SDK wire details — capture them.** Anthropic SDK 1.x sends API keys as `Authorization: Bearer`,
+   not `x-api-key`. Rule: provider tests assert on a captured request, and expectations come from what the SDK
+   actually sends, checked once by printing it.
+9. **Spreading a defaults object copies it shallowly.** `{ ...EMPTY }` shared one `keys` object between settings
+   stores, so a key saved in one appeared in another. Rule: defaults come from a factory (`empty()`), and nested
+   objects loaded from disk are copied.
+10. **Locators must target what is on screen.** Hidden tabs stay mounted (to keep their state), so `.first()`
+    found a hidden table. Rule: e2e locators use `:visible`, and assertions describe intended behaviour (Done
+    returns to the tab you came from) rather than a guess.
+11. **The packaged app's fuses block Playwright's Electron mode** (it needs the Node inspector). Rule: test the
+    packaged app over `--remote-debugging-port` with `chromium.connectOverCDP`.
+12. **Playwright runs test files without typechecking.** A `window.distill` type error passed the e2e run and then
+    broke `npm run build:mac`. Rule: run `npm run typecheck` after editing anything under `e2e/`.
+13. **A mock that answers instantly hides races.** The "share one download" test failed only because the fake
+    reply finished before the second request reached the network step. Rule: fakes for network calls take a
+    moment (`setTimeout`), like the real thing.
+14. **Prove a security test can fail.** The navigation-block test was run once against the old rule: the window
+    really did navigate to `file:///etc/hosts`. Rule: for every fix that closes a hole, run its test once
+    against the unfixed code.
+15. **Reviewer doubts get checked against the official docs, not search results.** Search results said xAI is
+    `api.x.ai`; xAI's own docs (docs.x.ai now redirects to docs.grok.com) say `api.grok.com`. Rule: settle API
+    facts from the provider's current docs page, quoting the line.
+16. **Free text can arrive through any field.** Item names and form types typed by the AI were shown on screen.
+    Rule: only values Distill recognises (known IDs, known form types, identifier-shaped names) are displayed;
+    anything else is counted, never echoed.

@@ -1,0 +1,73 @@
+appId: com.thedistillcontributors.distill
+productName: Distill
+copyright: Copyright © 2026 The Distill Contributors
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+  - README.md
+  - LICENSE
+npmRebuild: false
+
+# Security: the packaged app can't be turned into a general Node.js runner or debugged from outside,
+# and it only loads its own (integrity-checked) code.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  # The window is loaded from file:// (needed for its JavaScript modules).
+  grantFileProtocolExtraPrivileges: true
+
+mac:
+  category: public.app-category.finance
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  # Ad-hoc signature (free). Users approve the first launch in System Settings → Privacy & Security.
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+  icon: build/icon.icns
+dmg:
+  artifactName: Distill-${version}-${arch}.${ext}
+  title: Distill ${version}
+  window:
+    width: 620
+    height: 420
+  contents:
+    - x: 160
+      y: 170
+    - x: 460
+      y: 170
+      type: link
+      path: /Applications
+    - x: 310
+      y: 320
+      type: file
+      path: build/readme/Read Me.html
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  executableName: Distill
+  icon: build/icon.ico
+  extraFiles:
+    - from: build/readme/Read Me.html
+      to: Read Me.html
+    - from: LICENSE
+      to: LICENSE.txt
+nsis:
+  artifactName: Distill-Setup-${version}.${ext}
+  oneClick: true
+  perMachine: false
+  shortcutName: Distill
+  uninstallDisplayName: Distill
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
