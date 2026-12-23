@@ -43,9 +43,7 @@ Not sure which Mac you have? Click the Apple menu → **About This Mac**. "Chip:
 
 1. Open the `.dmg` file you downloaded.
 2. Drag **Distill** into the **Applications** folder.
-3. Open Distill from your Applications folder. macOS will say it can't check Distill for malicious software. Distill is free and isn't registered with Apple's paid developer program, so this is expected. Click **Done** (not "Move to Trash").
-4. Open **System Settings** → **Privacy & Security**. Scroll down to the message about Distill and click **Open Anyway**. Enter your Mac password if asked.
-5. Open Distill again and click **Open**. You only do this once.
+3. Open Distill from your Applications folder. The first time, macOS asks if you're sure you want to open an app downloaded from the internet. Click **Open**. (Distill is signed and checked by Apple, so this is the same question macOS asks for any downloaded app.)
 
 ### Windows
 
@@ -235,7 +233,7 @@ Distill is free and always will be. The only possible cost is your AI company's 
 
 | Problem | What to do |
 |---|---|
-| "Distill can't be opened" (Mac) | Follow the [Mac install steps](#mac). You need **Open Anyway** once. |
+| "Distill Not Opened" or "can't be opened" (Mac) | Download the newest version from [distill-tool.com](https://distill-tool.com). Versions before 1.0.3 weren't signed by Apple: for those, open **System Settings** → **Privacy & Security** and click **Open Anyway** once. |
 | "Windows protected your PC" | Click **More info → Run anyway**. |
 | "The SEC asked Distill to slow down" | Wait for the countdown (up to 10 minutes). Saved data still works. |
 | "Couldn't reach the SEC", "the SEC website is taking too long" or "the SEC sent an incomplete reply" | Check your internet connection and try again in a few minutes. Distill shows saved data meanwhile. |
@@ -255,7 +253,7 @@ Distill is free and always will be. The only possible cost is your AI company's 
 
 - It doesn't read filing text (risk factors, management's discussion), Form 4 insider trades, or other data sources. It only reads the SEC's structured financial data and filing lists.
 - It doesn't compare companies side by side or draw charts. Chart axes and growth rates are calculations, which Distill avoids.
-- It isn't signed with paid Apple or Microsoft certificates, so the first launch needs the steps above.
+- The Windows installer isn't signed with a paid Microsoft certificate yet, so Windows asks once before installing (see [Windows](#windows)). The Mac version is signed and checked by Apple.
 - It doesn't update itself. Check the [Releases page](https://github.com/jordanpritchard/distill/releases/latest) now and then.
 
 ## For developers
@@ -268,7 +266,8 @@ cd distill
 npm install
 npm run dev          # run the app in development
 npm test             # unit tests (real SEC data fixtures for Apple, Microsoft, JPMorgan)
-npm run build:mac    # build the Mac DMGs (Windows installers are built by GitHub Actions)
+npm run build:mac    # Mac DMGs, signed with the Developer ID certificate in your keychain
+npm run build:mac -- -c.mac.identity=- -c.mac.hardenedRuntime=false   # no certificate: a build for your own Mac
 ```
 
 Live checks against the SEC (each needs your contact email, which the SEC requires):
@@ -278,6 +277,8 @@ DISTILL_SEC_EMAIL=you@example.com npm run test:e2e        # drive the real app
 DISTILL_SEC_EMAIL=you@example.com npm run verify:verbatim # every displayed value = SEC source text
 DISTILL_SEC_EMAIL=you@example.com npm run verify:links    # every 📎 link opens (HTTP 200)
 ```
+
+Releases: push a version tag (`git push origin v1.2.3`). GitHub Actions builds the Windows installer into a draft release; then, on the Mac that holds the Developer ID certificate, `scripts/release-mac.sh` builds, signs and notarizes the Mac installers, checks them, uploads them and publishes the release.
 
 Where things live:
 

@@ -28,10 +28,14 @@ mac:
   target:
     - target: dmg
       arch: [arm64, x64]
-  # Ad-hoc signature (free). Users approve the first launch in System Settings → Privacy & Security.
-  identity: '-'
-  hardenedRuntime: false
-  notarize: false
+  # Signed with the "Developer ID Application" certificate found in the keychain, under Apple's
+  # hardened runtime, then sent to Apple's malware check (notarization) and stapled, so macOS opens
+  # Distill without the "Not Opened" warning. Mac releases are built with scripts/release-mac.sh,
+  # which stops if either step didn't happen.
+  hardenedRuntime: true
+  notarize: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
   icon: build/icon.icns
 dmg:
   # Same file name every version, so https://distill-tool.com can always link to the newest one.

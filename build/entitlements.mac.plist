@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- The only exception Distill asks for under Apple's hardened runtime: Electron's JavaScript
+         engine compiles code as it runs. This matches Electron's own defaults
+         (@electron/osx-sign default.darwin.renderer.plist / default.darwin.gpu.plist). -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+  </dict>
+</plist>

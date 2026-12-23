@@ -1,5 +1,10 @@
-# Builds Distill for Mac and Windows when a version tag (v1.0.0, …) is pushed,
-# and attaches the installers, the read-me and the license to a GitHub Release.
+# When a version tag (v1.0.3, …) is pushed: creates a draft GitHub Release and attaches the Windows
+# installer, the read-me and the license.
+#
+# The Mac installers are built, signed with the Developer ID certificate, notarized by Apple and
+# uploaded on a Mac with scripts/release-mac.sh, which also publishes the release once all files
+# are there. (The signing certificate stays on that Mac; GitHub's Mac runners also often sat
+# unassigned for lack of capacity.)
 name: Release
 
 on:
@@ -22,15 +27,9 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
           gh release create "$GITHUB_REF_NAME" --draft --title "Distill ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
 
-  build:
+  windows:
     needs: draft
-    strategy:
-      fail-fast: false
-      matrix:
-        # Intel Mac runner: it builds both the Apple-chip and Intel DMGs, and GitHub's Apple-chip
-        # runners can sit unassigned for lack of capacity (that cancelled the first 1.0.0 build).
-        os: [macos-15-intel, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -39,32 +38,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Build (Mac)
-        if: runner.os == 'macOS'
-        run: npm run build:mac
-      - name: Build (Windows)
-        if: runner.os == 'Windows'
-        run: npm run build:win
+      - run: npm run build:win
       - name: Upload to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          shopt -s nullglob
-          files=(dist/*.dmg dist/*.exe)
-          if [ "$RUNNER_OS" = "macOS" ]; then
-            cp "build/readme/Read Me.html" Distill-Read-Me.html
-            cp LICENSE LICENSE.txt
-            files+=(Distill-Read-Me.html LICENSE.txt)
-          fi
-          ls -la "${files[@]}"
-          gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
-
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          cp "build/readme/Read Me.html" Distill-Read-Me.html
+          cp LICENSE LICENSE.txt
+          ls -la dist/Distill-Setup.exe Distill-Read-Me.html LICENSE.txt
+          gh release upload "$GITHUB_REF_NAME" dist/Distill-Setup.exe Distill-Read-Me.html LICENSE.txt --clobber

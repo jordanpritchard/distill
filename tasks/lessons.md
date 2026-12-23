@@ -54,3 +54,11 @@ Patterns learned (from research, reviews, and corrections). Each has a rule to p
     width/height settings were ignored and the bottom ~28 points were hidden, cutting the Read Me in half.
     Rule: own background image, everything drawn above the bottom 30 points, layout checked by asking Finder
     for the window size and item positions (this terminal can't take screenshots).
+21. **A new signing key asks for the Mac password the first time codesign uses it** ("codesign wants to access
+    key"), and the build waits on that box. Rule: right after installing a certificate, sign a throwaway file
+    while the person is at the Mac so they can click **Always Allow** once; re-sign with a short time limit to
+    prove no box appears. macOS has no `timeout` command: use `perl -e 'alarm N; exec @ARGV' cmd …`.
+22. **Apple sign-ins are the person's job; everything around them is ours.** The certificate request was made
+    here (`openssl req`, key never leaves the Mac), the exact Apple page opened, and Downloads watched for the
+    certificate. Passwords go into a Terminal window the person types into (`notarytool store-credentials`),
+    never into chat.

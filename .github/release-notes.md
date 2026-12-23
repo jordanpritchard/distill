@@ -10,8 +10,8 @@ Website: **[distill-tool.com](https://distill-tool.com)**
 | Mac with Intel chip | `Distill-mac-x64.dmg` |
 | Windows 10 or 11 | `Distill-Setup.exe` |
 
-**First launch:** Distill isn't registered with Apple's or Microsoft's paid programs, so the first launch needs one extra step.
-- **Mac:** open Distill, click **Done**, then go to System Settings → Privacy & Security → **Open Anyway**.
-- **Windows:** if you see "Windows protected your PC", click **More info → Run anyway**.
+**First launch:**
+- **Mac:** Distill is signed and checked by Apple. Drag it into Applications and open it; if macOS asks whether to open an app downloaded from the internet, click **Open**.
+- **Windows:** the installer isn't signed with a paid Microsoft certificate yet. If you see "Windows protected your PC", click **More info → Run anyway**.
 
 Full instructions, including how to get an AI key, are in `Distill-Read-Me.html`. Open it in any web browser.

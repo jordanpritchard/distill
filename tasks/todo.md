@@ -66,7 +66,21 @@ Rule zero: no number Distill shows may be computed, rounded, scaled or written b
       Mac DMGs were built locally from the v1.0.1 tag, tested (packaged app, signatures, fuses) and uploaded
 - [x] All three download buttons work; the downloaded x64 DMG is byte-identical to the tested local build
 - [x] v1.0.2: installer disk named plain "Distill"; own DMG background with the Read Me fully visible
-- [ ] Decide on Apple Developer Program ($99/yr) to sign + notarize (removes the Gatekeeper popup); Windows signing later
+- [x] Decide on Apple Developer Program: yes (account exists); Windows signing later
+
+## 9. Mac signing + notarization — v1.0.3
+- [x] Signing key + certificate request made on this Mac (key never leaves it)
+- [ ] Developer ID Application certificate issued (user, developer.apple.com) and installed in the login keychain
+- [ ] Notarization credentials saved as keychain profile `distill-notary` (user types the app-specific password)
+- [x] electron-builder: Developer ID signing, hardened runtime, notarize; entitlements = allow-jit only (Electron's
+      own default for app/renderer/GPU)
+- [x] Build without a certificate checked: unsigned (documented `-c.mac.identity=-` fallback verified, ad-hoc valid)
+- [x] CI builds Windows only and no longer publishes; scripts/release-mac.sh builds, signs, notarizes, checks
+      (codesign, hardened runtime, stapler, spctl on the app inside each DMG), runs the packaged test, uploads,
+      waits for CI's files, publishes, checks the download links
+- [x] README, website and release notes: Mac first launch is now one "Open" click
+- [ ] v1.0.3 released with signed + notarized DMGs; quarantined download opens with only the standard
+      "downloaded from the internet" question
 
 ## Review
 
