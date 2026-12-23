@@ -36,19 +36,20 @@ mac:
 dmg:
   # Same file name every version, so https://distill-tool.com can always link to the newest one.
   artifactName: Distill-mac-${arch}.${ext}
-  title: Distill ${version}
-  window:
-    width: 620
-    height: 420
+  # The name shown on the desktop and in the window title.
+  title: Distill
+  # 640 x 420 window (normal + Retina), drawn by scripts/make-dmg-background.py to match these positions.
+  background: build/background.tiff
+  iconSize: 80
   contents:
-    - x: 160
-      y: 170
-    - x: 460
-      y: 170
+    - x: 170
+      y: 120
+    - x: 470
+      y: 120
       type: link
       path: /Applications
-    - x: 310
-      y: 320
+    - x: 320
+      y: 290
       type: file
       path: build/readme/Read Me.html
 

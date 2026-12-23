@@ -1,7 +1,7 @@
 {
   "name": "distill",
   "productName": "Distill",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Numbers from SEC 10-K and 10-Q filings, exactly as filed, each with a link to its source.",
   "main": "./out/main/index.js",
   "author": "The Distill Contributors",
