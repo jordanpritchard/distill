@@ -145,4 +145,7 @@ Plan: ~/.claude/plans/warm-pondering-lamport-of-9f2fcec7-9c7b-4748-9d47-d95c2f96
 - [x] Sizing: no horizontal overflow at 960 / 1200 / 1480 on every page and tab (automated). Fixed: All reported
       data was 1309 px wide at 960 (long XBRL tags), Live prices 4 px (hidden label + columns). Wide data tables
       (5 years / 8 quarters, full numbers) scroll inside their own box with the first column pinned — by design.
-- [ ] Live Finnhub check with Jordan's free key; release 1.1.0 (CI Windows + release-mac.sh)
+- [x] Released v1.1.0 (published 2026-12-23 21:25Z, latest): both DMGs + update zips signed, notarized, stapled;
+      packaged-app test passed; Windows CI passed; latest.yml + latest-mac.yml served at releases/latest say 1.1.0;
+      the shipped app-update.yml points at github jordanpritchard/distill; website line live
+- [ ] Live Finnhub check with a real free key (Jordan signs up and pastes it into Distill himself): AAPL, BRK-B
