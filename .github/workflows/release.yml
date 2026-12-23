@@ -27,7 +27,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        # Intel Mac runner: it builds both the Apple-chip and Intel DMGs, and GitHub's Apple-chip
+        # runners can sit unassigned for lack of capacity (that cancelled the first 1.0.0 build).
+        os: [macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
