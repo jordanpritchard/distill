@@ -2,6 +2,8 @@
 
 **Distill shows the numbers public companies report to the SEC — exactly as filed, each with a 📎 link to the filing it came from.**
 
+Website and downloads: **[distill-tool.com](https://distill-tool.com)**
+
 Distill is a free, open-source desktop app for Mac and Windows. Type a company name or ticker and you get its key financials from its 10-K (annual) and 10-Q (quarterly) reports, every other number it has reported, and a list of every filing it has made with the SEC. You can also ask for data in plain English ("revenue for the last 5 years", "how has net income moved year over year?").
 
 - **Exact numbers.** Distill never rounds, shortens, adds, subtracts or calculates. A number is shown exactly as the company filed it, with only commas and a "$" added.
@@ -27,13 +29,13 @@ Distill is a free, open-source desktop app for Mac and Windows. Type a company n
 
 ## Install Distill
 
-Download the latest version from the [Releases page](https://github.com/jordanpritchard/distill/releases/latest).
+Download the latest version from **[distill-tool.com](https://distill-tool.com)** (or the [Releases page](https://github.com/jordanpritchard/distill/releases/latest)).
 
 | Your computer | Download |
 |---|---|
-| Mac with Apple chip (M1, M2, M3, M4 or later) | `Distill-…-arm64.dmg` |
-| Mac with Intel chip | `Distill-…-x64.dmg` |
-| Windows 10 or 11 | `Distill-Setup-….exe` |
+| Mac with Apple chip (M1, M2, M3, M4 or later) | `Distill-mac-arm64.dmg` |
+| Mac with Intel chip | `Distill-mac-x64.dmg` |
+| Windows 10 or 11 | `Distill-Setup.exe` |
 
 Not sure which Mac you have? Click the Apple menu → **About This Mac**. "Chip: Apple M…" means Apple chip; "Processor: Intel" means Intel.
 
@@ -47,7 +49,7 @@ Not sure which Mac you have? Click the Apple menu → **About This Mac**. "Chip:
 
 ### Windows
 
-1. Run the `Distill-Setup-….exe` file you downloaded.
+1. Run the `Distill-Setup.exe` file you downloaded.
 2. If a blue box says **"Windows protected your PC"**, click **More info**, then **Run anyway**. (Distill is free and isn't signed with a paid certificate, so Windows doesn't recognize it yet.)
 3. Distill installs and opens. It also appears in the Start menu.
 

@@ -199,6 +199,8 @@ describe('external links', () => {
   it('opens only https links to the allowed hosts', () => {
     expect(isAllowedExternal('https://www.sec.gov/Archives/edgar/data/320193/x.htm')).toBe(true)
     expect(isAllowedExternal('https://aistudio.google.com/apikey')).toBe(true)
+    expect(isAllowedExternal('https://distill-tool.com')).toBe(true)
+    expect(isAllowedExternal('https://distill-tool.com.evil.example/')).toBe(false)
     expect(isAllowedExternal('http://www.sec.gov/')).toBe(false)
     expect(isAllowedExternal('https://www.sec.gov.evil.example/')).toBe(false)
     expect(isAllowedExternal('https://evil.example/?u=https://www.sec.gov')).toBe(false)

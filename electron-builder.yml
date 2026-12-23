@@ -34,7 +34,8 @@ mac:
   notarize: false
   icon: build/icon.icns
 dmg:
-  artifactName: Distill-${version}-${arch}.${ext}
+  # Same file name every version, so https://distill-tool.com can always link to the newest one.
+  artifactName: Distill-mac-${arch}.${ext}
   title: Distill ${version}
   window:
     width: 620
@@ -63,7 +64,7 @@ win:
     - from: LICENSE
       to: LICENSE.txt
 nsis:
-  artifactName: Distill-Setup-${version}.${ext}
+  artifactName: Distill-Setup.${ext}
   oneClick: true
   perMachine: false
   shortcutName: Distill

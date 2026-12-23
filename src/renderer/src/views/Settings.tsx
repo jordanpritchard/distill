@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PROVIDERS } from '../../../shared/models'
-import { REPO_URL } from '../../../shared/project'
+import { REPO_URL, WEBSITE_URL } from '../../../shared/project'
 import { api, errorShape, run } from '../lib/api'
 import { useApp, useToast, type SettingsTab } from '../lib/app-context'
 import { ApiKeyPanel } from './ApiKeyPanel'
@@ -120,6 +120,9 @@ function About(): React.JSX.Element {
         ))}
       </ul>
       <div className="row">
+        <button className="btn" onClick={() => void api.openExternal(WEBSITE_URL)}>
+          Website: distill-tool.com ↗
+        </button>
         {REPO_URL && (
           <button className="btn" onClick={() => void api.openExternal(REPO_URL)}>
             Source code &amp; updates ↗

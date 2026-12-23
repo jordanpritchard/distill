@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Distill — SEC filing numbers, exactly as filed</title>
+    <meta
+      name="description"
+      content="Free desktop app for Mac and Windows. See the numbers public companies report in their 10-K and 10-Q filings, exactly as filed, each with a link to its source."
+    />
+    <meta property="og:title" content="Distill — SEC filing numbers, exactly as filed" />
+    <meta
+      property="og:description"
+      content="Free desktop app for Mac and Windows. Every number exactly as filed, each with a link to its source."
+    />
+    <meta property="og:image" content="https://distill-tool.com/dashboard.webp" />
+    <meta property="og:url" content="https://distill-tool.com/" />
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <style>
+      :root {
+        --text: #16181d;
+        --muted: #545b66;
+        --line: #d9dde3;
+        --soft: #f3f5f8;
+        --accent: #1747c9;
+        --accent-dark: #0f3496;
+        --accent-soft: #e8eefc;
+        --warn-soft: #fff5e1;
+        --warn-line: #e3a23b;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        font-size: 20px;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: #fff;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        line-height: 1.55;
+      }
+      a {
+        color: var(--accent);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+      header.top {
+        border-bottom: 1px solid var(--line);
+      }
+      header.top .wrap {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding-top: 0.8rem;
+        padding-bottom: 0.8rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 800;
+        font-size: 1.35rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .brand img {
+        width: 40px;
+        height: 40px;
+      }
+      header.top nav {
+        margin-left: auto;
+        display: flex;
+        gap: 1.25rem;
+        font-size: 0.95rem;
+      }
+      header.top nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      header.top nav a:hover {
+        color: var(--accent);
+      }
+      .hero {
+        padding-top: 3.5rem;
+        padding-bottom: 2rem;
+      }
+      h1 {
+        font-size: 2.6rem;
+        line-height: 1.15;
+        margin: 0 0 1rem;
+        letter-spacing: -0.02em;
+      }
+      .lede {
+        font-size: 1.2rem;
+        color: var(--muted);
+        max-width: 46rem;
+        margin: 0 0 2rem;
+      }
+      .downloads {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: 1rem;
+        max-width: 56rem;
+      }
+      .dl {
+        display: block;
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.1rem;
+        line-height: 1.3;
+      }
+      .dl:hover,
+      .dl:focus-visible {
+        background: var(--accent-dark);
+      }
+      .dl small {
+        display: block;
+        font-weight: 500;
+        font-size: 0.8rem;
+        opacity: 0.9;
+        margin-top: 0.2rem;
+      }
+      .fine {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 1rem 0 0;
+      }
+      .shot {
+        margin: 2.5rem 0 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(16, 24, 40, 0.12);
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      section {
+        padding: 2.5rem 0;
+      }
+      section + section {
+        border-top: 1px solid var(--line);
+      }
+      h2 {
+        font-size: 1.7rem;
+        margin: 0 0 1.25rem;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 0 0 0.4rem;
+      }
+      .points {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+      }
+      .point {
+        background: var(--soft);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+      }
+      .point p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+        gap: 1.25rem;
+      }
+      .step {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+      }
+      .step ol {
+        margin: 0;
+        padding-left: 1.3rem;
+      }
+      .step li + li {
+        margin-top: 0.35rem;
+      }
+      .note {
+        background: var(--warn-soft);
+        border-left: 4px solid var(--warn-line);
+        border-radius: 8px;
+        padding: 0.9rem 1.1rem;
+        margin: 1.25rem 0 0;
+      }
+      .which {
+        background: var(--accent-soft);
+        border-radius: 8px;
+        padding: 0.9rem 1.1rem;
+        margin: 1.25rem 0 0;
+        max-width: 56rem;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.85rem;
+        padding: 1.5rem 0 2.5rem;
+      }
+      footer p {
+        margin: 0.3rem 0;
+      }
+      @media (max-width: 640px) {
+        html {
+          font-size: 18px;
+        }
+        h1 {
+          font-size: 2rem;
+        }
+        header.top nav {
+          display: none;
+        }
+        .points {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/"><img src="icon.png" alt="" width="40" height="40" />Distill</a>
+        <nav aria-label="Site">
+          <a href="#download">Download</a>
+          <a href="#how">How it works</a>
+          <a href="#first-launch">First launch</a>
+          <a href="https://github.com/jordanpritchard/distill">Source code</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap hero" id="download">
+        <h1>SEC filing numbers,<br />exactly as filed.</h1>
+        <p class="lede">
+          Distill shows the numbers public companies report in their 10-K and 10-Q filings,
+          character for character, each with a 📎 link to the filing it came from. No rounding, no
+          calculations, no numbers written by an AI. Free.
+        </p>
+
+        <div class="downloads">
+          <a
+            class="dl"
+            href="https://github.com/jordanpritchard/distill/releases/latest/download/Distill-mac-arm64.dmg"
+            >Download for Mac<small>Apple chip (M1 or later)</small></a
+          >
+          <a
+            class="dl"
+            href="https://github.com/jordanpritchard/distill/releases/latest/download/Distill-mac-x64.dmg"
+            >Download for Mac<small>Intel chip</small></a
+          >
+          <a
+            class="dl"
+            href="https://github.com/jordanpritchard/distill/releases/latest/download/Distill-Setup.exe"
+            >Download for Windows<small>Windows 10 or 11</small></a
+          >
+        </div>
+        <p class="which">
+          <strong>Which Mac do I have?</strong> Click the Apple menu (top-left corner of the screen) → <strong>About This Mac</strong>. If it
+          says <strong>Chip: Apple M…</strong>, choose “Apple chip”. If it says
+          <strong>Processor: … Intel</strong>, choose “Intel chip”.
+        </p>
+        <p class="fine">
+          Version notes and older versions are on the
+          <a href="https://github.com/jordanpritchard/distill/releases">releases page</a>.
+        </p>
+
+        <figure class="shot">
+          <img
+            src="dashboard.webp"
+            width="1200"
+            height="1168"
+            alt="Distill showing Apple Inc.: revenue, net income, earnings per share, total assets and other figures from its latest 10-K and 10-Q, each with a paperclip link to the filing."
+          />
+        </figure>
+      </div>
+
+      <section id="how">
+        <div class="wrap">
+          <h2>How it works</h2>
+          <div class="points">
+            <div class="point">
+              <h3>Exactly as filed</h3>
+              <p>
+                Every number is the SEC’s own copy of what the company filed. Distill only adds commas,
+                a “$” and words like “per share”. It never rounds, shortens or calculates.
+              </p>
+            </div>
+            <div class="point">
+              <h3>📎 Every number has a source</h3>
+              <p>
+                Click the paperclip beside any number to open the filing it came from on sec.gov.
+              </p>
+            </div>
+            <div class="point">
+              <h3>⚑ Choices are flagged</h3>
+              <p>
+                If a number needed a choice (a year-to-date figure, a renamed item, a later correction),
+                Distill marks it with ⚑ and explains it in plain English.
+              </p>
+            </div>
+            <div class="point">
+              <h3>Ask in plain English</h3>
+              <p>
+                Optional: with your own AI key (Claude, ChatGPT, Gemini and others), ask for things like
+                “revenue for the last 5 years”. The AI only picks the data; it never writes a number.
+              </p>
+            </div>
+          </div>
+          <p class="fine">
+            Distill also lists every filing a company has made with the SEC, and every number it has
+            reported. Exports to Excel, prints and saves as PDF.
+          </p>
+        </div>
+      </section>
+
+      <section id="first-launch">
+        <div class="wrap">
+          <h2>First launch</h2>
+          <p>
+            Distill isn’t registered with Apple’s or Microsoft’s paid developer programs, so your
+            computer asks you to confirm the first time you open it. After that it opens normally.
+          </p>
+          <div class="steps">
+            <div class="step">
+              <h3>Mac</h3>
+              <ol>
+                <li>Open the downloaded file and drag <strong>Distill</strong> into <strong>Applications</strong>.</li>
+                <li>Open Distill. When macOS says it can’t verify it, click <strong>Done</strong>.</li>
+                <li>
+                  Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down and click
+                  <strong>Open Anyway</strong>.
+                </li>
+              </ol>
+            </div>
+            <div class="step">
+              <h3>Windows</h3>
+              <ol>
+                <li>Open the downloaded <strong>Distill-Setup.exe</strong>.</li>
+                <li>
+                  If you see “Windows protected your PC”, click <strong>More info</strong>, then
+                  <strong>Run anyway</strong>.
+                </li>
+                <li>Distill installs and opens by itself.</li>
+              </ol>
+            </div>
+          </div>
+          <p class="note">
+            On first launch Distill asks for your name and email. The SEC requires every program that
+            downloads its data to say who is using it; Distill sends them only to the SEC.
+          </p>
+          <p class="fine">
+            Full instructions, including how to get an AI key from each company, are in the
+            <a href="https://github.com/jordanpritchard/distill#readme">Distill guide</a> (also inside the
+            app under <strong>Help</strong>).
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          Distill is free and open source under the
+          <a href="https://github.com/jordanpritchard/distill/blob/main/LICENSE">MIT License</a>.
+          <a href="https://github.com/jordanpritchard/distill">Source code on GitHub</a>.
+        </p>
+        <p>
+          Data comes from the SEC’s public EDGAR system. Distill is not affiliated with or endorsed by
+          the U.S. Securities and Exchange Commission. It shows what companies reported; it is not
+          investment advice.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

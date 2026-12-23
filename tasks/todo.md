@@ -52,8 +52,16 @@ Rule zero: no number Distill shows may be computed, rounded, scaled or written b
 - [x] Re-verified after fixes: npm test 125/125, verify:verbatim 957/957 (6 companies), verify:links 214/214,
       e2e smoke (with navigation-block check, proven against the old rule), packaged x64 app, signatures, fuses
 - [x] Review section below
-- [ ] Set REPO_URL (src/shared/project.ts) once the GitHub repo name is known
-- [ ] Publish to GitHub (after Jordan signs in to gh), tag v1.0.0, watch CI
+- [x] Set REPO_URL (src/shared/project.ts): https://github.com/jordanpritchard/distill
+- [x] Publish to GitHub, tag v1.0.0, watch CI
+
+## 8. Website (distill-tool.com) — v1.0.1
+- [x] docs/ download page (GitHub Pages, CNAME distill-tool.com), checked at desktop and phone sizes
+- [x] Stable installer names (Distill-mac-arm64.dmg, Distill-mac-x64.dmg, Distill-Setup.exe) so the site's
+      buttons always download the newest release
+- [x] Domain added to the app's link allowlist; Website button in Settings → About; README + release notes
+- [ ] Turn on GitHub Pages with the custom domain; Jordan adds DNS records; enforce HTTPS once the certificate is ready
+- [ ] Tag v1.0.1, watch CI, confirm the three download buttons work
 
 ## Review
 
