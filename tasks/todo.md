@@ -60,8 +60,11 @@ Rule zero: no number Distill shows may be computed, rounded, scaled or written b
 - [x] Stable installer names (Distill-mac-arm64.dmg, Distill-mac-x64.dmg, Distill-Setup.exe) so the site's
       buttons always download the newest release
 - [x] Domain added to the app's link allowlist; Website button in Settings → About; README + release notes
-- [ ] Turn on GitHub Pages with the custom domain; Jordan adds DNS records; enforce HTTPS once the certificate is ready
-- [ ] Tag v1.0.1, watch CI, confirm the three download buttons work
+- [x] GitHub Pages on (main /docs, custom domain); DNS records added in Cloudflare (DNS only), verified with dig
+- [ ] Enforce HTTPS once GitHub issues the certificate
+- [x] v1.0.1 released: Windows built by CI; GitHub's Mac runners (arm64 and Intel) were never assigned, so the
+      Mac DMGs were built locally from the v1.0.1 tag, tested (packaged app, signatures, fuses) and uploaded
+- [x] All three download buttons work; the downloaded x64 DMG is byte-identical to the tested local build
 
 ## Review
 

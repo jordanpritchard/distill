@@ -41,3 +41,12 @@ Patterns learned (from research, reviews, and corrections). Each has a rule to p
 16. **Free text can arrive through any field.** Item names and form types typed by the AI were shown on screen.
     Rule: only values Distill recognises (known IDs, known form types, identifier-shaped names) are displayed;
     anything else is counted, never echoed.
+17. **GitHub's hosted Mac runners can be unavailable for hours.** Both the Apple-chip and the Intel Mac jobs were
+    cancelled after 15 minutes ("not acquired by Runner … even after multiple attempts"). Rule: keep the local
+    release path working: build on a Mac from the tagged commit (clean tree, HEAD == tag), test the packaged app,
+    `gh release upload`, then publish. Never let an older release finish last, or it becomes "latest".
+18. **A check that guards a background job must be tested first.** `git rev-parse --short HEAD v1.0.1` fails
+    (`--short` accepts one revision), which silently stopped a background build. Rule: run guard commands in the
+    foreground, then start the long job.
+19. **Changing the Pages custom domain through the API commits to the branch** ("Delete CNAME" / "Create
+    CNAME"). Rule: pull before the next push.
