@@ -3,12 +3,12 @@ import type { AppErrorShape, CompanyData } from '../../../shared/types'
 import { ErrorBox, Loading } from '../components/ErrorBox'
 import { api, downloadedAt, errorShape, run } from '../lib/api'
 import { useToast } from '../lib/app-context'
+import type { CompanyTab } from '../lib/history'
 import { AllData } from './AllData'
 import { Ask } from './Ask'
 import { Filings } from './Filings'
 import { Overview } from './Overview'
 
-export type CompanyTab = 'overview' | 'ask' | 'all' | 'filings'
 const TABS: { id: CompanyTab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'ask', label: 'Ask' },

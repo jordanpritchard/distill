@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
 import { PROVIDERS } from '../../../shared/models'
 import { REPO_URL, WEBSITE_URL } from '../../../shared/project'
+import type { UpdateStatus } from '../../../shared/types'
 import { api, errorShape, run } from '../lib/api'
 import { useApp, useToast, type SettingsTab } from '../lib/app-context'
+import { useUpdateStatus } from '../lib/updates'
 import { ApiKeyPanel } from './ApiKeyPanel'
+import { MarketKeyPanel } from './MarketKeyPanel'
 import { SecExplainer, SecForm } from './SecForm'
 
 const TABS: { id: SettingsTab; label: string }[] = [
   { id: 'api', label: 'API Key' },
+  { id: 'prices', label: 'Stock prices' },
   { id: 'sec', label: 'SEC Access' },
   { id: 'data', label: 'Data & Cache' },
   { id: 'about', label: 'About' }
@@ -83,6 +87,61 @@ function DataCache(): React.JSX.Element {
   )
 }
 
+function clock(ms: number): string {
+  return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+}
+
+/** What the automatic update is doing, in plain words. A failed background check stays quiet
+ *  (it simply tries again later) unless you asked Distill to check. */
+function describe(s: UpdateStatus, asked: boolean): string {
+  switch (s.state) {
+    case 'unavailable':
+      return 'Automatic updates work in the installed copy of Distill (not in this test copy).'
+    case 'checking':
+      return 'Checking for updates…'
+    case 'none':
+      return `Distill is up to date (checked at ${clock(s.checkedAt)}).`
+    case 'downloading':
+      return `Downloading Distill ${s.version}… It will install the next time you quit Distill.`
+    case 'ready':
+      return `Distill ${s.version} is ready. It installs the next time you quit Distill.`
+    case 'error':
+      if (asked) return s.message
+  }
+  return 'Distill checks for updates by itself, a few times a day, and installs them when you quit.'
+}
+
+/** Settings → About: where the automatic update stands, and a button to check now. */
+function Updates(): React.JSX.Element {
+  const status = useUpdateStatus()
+  const [asked, setAsked] = useState(false)
+  const canCheck = status.state === 'idle' || status.state === 'none' || status.state === 'error'
+  return (
+    <div className="panel soft" style={{ marginBottom: '1.5rem' }}>
+      <h3 style={{ marginTop: 0 }}>Updates</h3>
+      <p aria-live="polite">{describe(status, asked)}</p>
+      <div className="row">
+        {status.state === 'ready' ? (
+          <button className="btn primary" onClick={() => void api.restartToUpdate()}>
+            Restart now
+          </button>
+        ) : (
+          <button
+            className="btn"
+            disabled={!canCheck}
+            onClick={() => {
+              setAsked(true)
+              void api.checkForUpdates()
+            }}
+          >
+            Check for updates
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function About(): React.JSX.Element {
   const [version, setVersion] = useState('')
   useEffect(() => {
@@ -98,6 +157,7 @@ function About(): React.JSX.Element {
         <strong>Distill {version}</strong> — free and open source (MIT License). Copyright © 2026
         The Distill Contributors.
       </p>
+      <Updates />
       <h3>How Distill keeps numbers exact</h3>
       <ul>
         <li>
@@ -110,6 +170,10 @@ function About(): React.JSX.Element {
         <li>Every number has a 📎 link to the filing it came from.</li>
         <li>The AI only picks which data to show. It never writes a number.</li>
         <li>Anything that needed a judgment call is marked with ⚑ and explained.</li>
+        <li>
+          Live prices come from Finnhub (with your own free key), not from SEC filings, and are
+          labelled that way. Distill shows them exactly as Finnhub sends them.
+        </li>
       </ul>
       <h3>AI models (built in)</h3>
       <ul>
@@ -156,7 +220,7 @@ export function Settings({
       <div className="row" style={{ marginBottom: '1rem' }}>
         <h1 style={{ margin: 0 }}>Settings</h1>
         <span className="spacer" />
-        <button className="btn" onClick={() => nav.back()}>
+        <button className="btn" onClick={() => nav.close()}>
           Done
         </button>
       </div>
@@ -176,6 +240,7 @@ export function Settings({
         </nav>
         <div className="narrow" style={{ margin: 0, maxWidth: 900 }}>
           {tab === 'api' && <ApiKeyPanel />}
+          {tab === 'prices' && <MarketKeyPanel />}
           {tab === 'sec' && (
             <div>
               <h2>SEC Access</h2>

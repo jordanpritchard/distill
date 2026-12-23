@@ -11,6 +11,14 @@ files:
   - LICENSE
 npmRebuild: false
 
+# Automatic updates: the app checks this repository's newest GitHub release (src/main/updater.ts).
+# Builds never upload anything themselves (--publish never); the release scripts attach the files,
+# including the update descriptions latest.yml (Windows) and latest-mac.yml (Mac).
+publish:
+  provider: github
+  owner: jordanpritchard
+  repo: distill
+
 # Security: the packaged app can't be turned into a general Node.js runner or debugged from outside,
 # and it only loads its own (integrity-checked) code.
 electronFuses:
@@ -28,6 +36,9 @@ mac:
   target:
     - target: dmg
       arch: [arm64, x64]
+    # Automatic updates on a Mac install from a .zip of the app (the .dmg is for first installs).
+    - target: zip
+      arch: [arm64, x64]
   # Signed with the "Developer ID Application" certificate found in the keychain, under Apple's
   # hardened runtime, then sent to Apple's malware check (notarization) and stapled, so macOS opens
   # Distill without the "Not Opened" warning. Mac releases are built with scripts/release-mac.sh,
@@ -37,6 +48,9 @@ mac:
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   icon: build/icon.icns
+  # The update .zips (the .dmg names are set below). "arm64" in a name is how the updater tells
+  # Apple-silicon files from Intel ones.
+  artifactName: Distill-${version}-mac-${arch}.${ext}
 dmg:
   # Same file name every version, so https://distill-tool.com can always link to the newest one.
   artifactName: Distill-mac-${arch}.${ext}

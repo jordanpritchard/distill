@@ -35,16 +35,13 @@ step "Building, signing and notarizing (Apple's check usually takes a few minute
 rm -rf dist
 APPLE_KEYCHAIN_PROFILE="$PROFILE" npm run build:mac
 
-step "Checking each installer the way Gatekeeper will"
-for arch in arm64 x64; do
-  dmg="dist/Distill-mac-$arch.dmg"
-  [ -f "$dmg" ] || fail "$dmg is missing."
-  mnt=$(mktemp -d)
-  hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
-  app="$mnt/Distill.app"
-  # Each tool's output is saved before searching it: with pipefail, `tool | grep -q` fails whenever grep
-  # stops reading early and the tool gets a broken pipe.
-  ok=1
+step "Checking each installer and update file the way Gatekeeper will"
+ver=${tag#v}
+# Is this Distill.app signed with the Developer ID, under the hardened runtime, notarized and stapled?
+# Each tool's output is saved before searching it: with pipefail, `tool | grep -q` fails whenever grep
+# stops reading early and the tool gets a broken pipe.
+app_ok() {
+  local app=$1 ok=1 sig gk
   sig=$(codesign -dvv "$app" 2>&1) || ok=0
   gk=$(spctl --assess --type execute -vv "$app" 2>&1) || ok=0
   codesign --verify --deep --strict "$app" || ok=0
@@ -52,11 +49,34 @@ for arch in arm64 x64; do
   grep -q 'flags=0x10000(runtime)' <<<"$sig" || ok=0
   xcrun stapler validate -q "$app" || ok=0
   grep -q 'source=Notarized Developer ID' <<<"$gk" || ok=0
+  [ "$ok" = 1 ]
+}
+for arch in arm64 x64; do
+  dmg="dist/Distill-mac-$arch.dmg"
+  zip="dist/Distill-$ver-mac-$arch.zip"
+  for f in "$dmg" "$zip" "$zip.blockmap"; do [ -f "$f" ] || fail "$f is missing."; done
+  mnt=$(mktemp -d)
+  hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
+  ok=1; app_ok "$mnt/Distill.app" || ok=0
   hdiutil detach "$mnt" >/dev/null
   rmdir "$mnt"
   [ "$ok" = 1 ] || fail "$dmg: the app inside isn't properly signed, notarized and stapled."
   echo "✓ $dmg: Developer ID signature, hardened runtime, notarized, ticket stapled"
+  tmp=$(mktemp -d)
+  ditto -x -k "$zip" "$tmp"
+  ok=1; app_ok "$tmp/Distill.app" || ok=0
+  rm -rf "$tmp"
+  [ "$ok" = 1 ] || fail "$zip: the app inside isn't properly signed, notarized and stapled."
+  echo "✓ $zip (automatic update): signed, notarized, stapled"
 done
+# The update description must offer this version, with both update files.
+yml=dist/latest-mac.yml
+[ -f "$yml" ] || fail "$yml is missing."
+grep -q "^version: $ver\$" "$yml" || fail "$yml doesn't describe version $ver."
+for arch in arm64 x64; do
+  grep -q "url: Distill-$ver-mac-$arch.zip\$" "$yml" || fail "$yml doesn't list the $arch update."
+done
+echo "✓ $yml offers $ver for Apple-silicon and Intel Macs"
 
 native=$([ "$(uname -m)" = arm64 ] && echo dist/mac-arm64 || echo dist/mac)
 if [ -n "${DISTILL_SEC_EMAIL:-}" ]; then
@@ -69,10 +89,16 @@ fi
 step "Uploading to the $tag release"
 for _ in $(seq 60); do gh release view "$tag" --repo "$REPO" >/dev/null 2>&1 && break; sleep 10; done
 gh release view "$tag" --repo "$REPO" >/dev/null 2>&1 || fail "CI hasn't created the $tag release."
-gh release upload "$tag" dist/Distill-mac-arm64.dmg dist/Distill-mac-x64.dmg --repo "$REPO" --clobber
+mac_files=(
+  dist/Distill-mac-arm64.dmg dist/Distill-mac-x64.dmg dist/latest-mac.yml
+  "dist/Distill-$ver-mac-arm64.zip" "dist/Distill-$ver-mac-arm64.zip.blockmap"
+  "dist/Distill-$ver-mac-x64.zip" "dist/Distill-$ver-mac-x64.zip.blockmap"
+)
+gh release upload "$tag" "${mac_files[@]}" --repo "$REPO" --clobber
 
-step "Waiting for CI to add the Windows installer, read-me and license"
-need="Distill-Read-Me.html Distill-Setup.exe Distill-mac-arm64.dmg Distill-mac-x64.dmg LICENSE.txt"
+step "Waiting for CI to add the Windows installer, its update files, the read-me and the license"
+need=$(printf '%s\n' "${mac_files[@]#dist/}" Distill-Setup.exe Distill-Setup.exe.blockmap latest.yml \
+  Distill-Read-Me.html LICENSE.txt | LC_ALL=C sort | paste -sd' ' -)
 have=""
 for _ in $(seq 120); do
   have=$(gh release view "$tag" --repo "$REPO" --json assets --jq '[.assets[].name] | sort | join(" ")')

@@ -158,32 +158,85 @@ label.field > span {
 }
 
 /* ── Layout ───────────────────────────────────────────────────── */
+/* The top bar: Distill's own blues, white text (well above WCAG AA contrast on both blues). */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.6rem 1.5rem;
-  background: #fff;
-  border-bottom: 1px solid var(--line);
+  gap: 0.8rem;
+  padding: 0.7rem 1.5rem;
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+  box-shadow: 0 2px 12px rgba(15, 52, 150, 0.28);
 }
 .wordmark {
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--text);
+  color: #fff;
   background: none;
   border: none;
   padding: 0.3rem 0.2rem;
+  flex: none;
 }
 .wordmark span {
-  color: var(--accent);
+  color: #b4c8ff;
 }
-.topbar .search-wrap {
+.topbar :focus-visible {
+  outline-color: #fff;
+}
+.top-search {
   flex: 1;
+  min-width: 0; /* the search box gives up space first, so nothing in the bar wraps */
   max-width: 620px;
+}
+.topbar .search-wrap input {
+  min-height: 48px; /* same height as the buttons, so the bar never changes height between pages */
+  padding-block: 0.35rem;
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(10, 20, 60, 0.25);
+}
+.topbar .search-wrap input:focus {
+  border-color: transparent;
+  box-shadow: 0 0 0 3px #b4c8ff;
+}
+.top-nav {
+  display: flex;
+  gap: 0.6rem;
+  flex: none;
+  margin-left: auto;
+}
+.btn.top-btn {
+  flex: none;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.btn.top-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: #fff;
+}
+/* (Listed twice so the page you're on stays white, readable, under the mouse too.) */
+.btn.top-btn[aria-current='page'],
+.btn.top-btn[aria-current='page']:hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+  color: var(--accent-dark);
+}
+.btn.top-btn:disabled {
+  opacity: 0.45;
+}
+.update-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--good-soft);
+  border-bottom: 1px solid #b9dcc6;
 }
 main.page {
   padding: 1.5rem 2rem 4rem;
@@ -369,6 +422,7 @@ main.page {
   margin-bottom: 0.8rem;
 }
 .table-scroll {
+  position: relative; /* keeps screen-reader-only labels inside the box */
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -932,4 +986,90 @@ table.data .rowname .tag {
 table.data .icon-btn {
   min-width: 30px;
   padding: 0 0.15rem;
+}
+
+/* ── Live prices ──────────────────────────────────────────────── */
+.prices-head {
+  margin-bottom: 1rem;
+}
+.prices-add {
+  max-width: 620px;
+  margin-bottom: 1rem;
+}
+.prices table.data {
+  font-size: 1rem;
+}
+.prices table.data td {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.prices table.data th {
+  white-space: normal; /* "Previous close" may take two lines so the table fits narrow windows */
+  vertical-align: bottom;
+}
+.prices table.data td.stock {
+  white-space: normal;
+  min-width: 8rem;
+}
+.prices table.data td.faint {
+  white-space: normal;
+}
+.prices table.data td.when {
+  white-space: normal;
+  min-width: 5rem;
+}
+.prices td.stock strong {
+  display: block;
+  font-size: 1.05rem;
+}
+.prices td.stock .link-btn {
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.prices td.price {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.move {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.move.up {
+  color: var(--good);
+}
+.move.down {
+  color: var(--bad);
+}
+.faint {
+  color: var(--muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Narrower windows: drop the two least-needed columns so the table fits without scrolling. */
+@media (max-width: 1199px) {
+  .wide-col {
+    display: none;
+  }
+}
+
+/* ── No sideways scrolling at any window size ─────────────────── */
+.settings > * {
+  min-width: 0;
+}
+/* "All reported data": long XBRL tag names (one unbroken word) wrap instead of widening the page. */
+.concept-list button > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* The guide's command examples wrap rather than scroll sideways. */
+.guide pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

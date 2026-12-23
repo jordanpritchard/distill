@@ -151,6 +151,47 @@ export interface PublicSettings {
   azureEndpoint: string
   recent: CompanyHit[]
   keyNeedsReentry: ProviderId[] // keys that could not be decrypted (e.g. after an update)
+  hasMarketKey: boolean // a Finnhub key is saved (and can be unlocked)
+  marketKeyNeedsReentry: boolean
+  watchlist: WatchItem[] // the Live prices list, in the user's order
+}
+
+/** Where Distill's automatic update stands. */
+export type UpdateStatus =
+  | { state: 'idle' } // not checked yet
+  | { state: 'unavailable' } // development build
+  | { state: 'checking' }
+  | { state: 'none'; checkedAt: number } // up to date
+  | { state: 'downloading'; version: string }
+  | { state: 'ready'; version: string } // installs on quit or "Restart now"
+  | { state: 'error'; message: string }
+
+/** One stock on the Live prices list. */
+export interface WatchItem {
+  ticker: string // as the SEC lists it, e.g. "BRK-B"
+  name: string
+  cik: string
+}
+
+/**
+ * A price exactly as Finnhub sent it: every value is Finnhub's own text (never calculated by
+ * Distill), or null when Finnhub sent none.
+ */
+export interface Quote {
+  price: string | null
+  change: string | null
+  changePercent: string | null
+  previousClose: string | null
+  open: string | null
+  high: string | null
+  low: string | null
+  time: number | null // when Finnhub's price is from, ms since epoch
+}
+
+export interface QuoteRow {
+  ticker: string
+  quote: Quote | null
+  problem: string | null // plain English, when Finnhub has no price for this ticker
 }
 
 /** The only thing an AI is allowed to produce: a structured request for data. */

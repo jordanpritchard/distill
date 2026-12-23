@@ -187,5 +187,6 @@ export const EXTERNAL_HOSTS = new Set([
   'www.sec.gov',
   ...PROVIDERS.flatMap((p) => [new URL(p.keyPage).hostname, new URL(p.billingPage).hostname]),
   'github.com',
-  'distill-tool.com'
+  'distill-tool.com',
+  'finnhub.io'
 ])

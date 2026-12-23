@@ -122,3 +122,27 @@ errors.
 **Known limits (stated to the user).** Windows is verified only through CI. The arm64 Mac build can't run on
 this Intel Mac. Model IDs come from each provider's docs but are untested live without keys. Not code-signed with
 paid certificates, so first launch needs "Open Anyway" (Mac) / "Run anyway" (Windows).
+
+## 10. Distill 1.1 — Live prices, Back button, blue top bar
+Plan: ~/.claude/plans/warm-pondering-lamport-of-9f2fcec7-9c7b-4748-9d47-d95c2f961443.md (approved 2026-12-23)
+- [x] Back button: history reducer (lib/history.ts) + tests; Company/Settings tabs push; ⌘[ / Alt+← / mouse back;
+      "Done" leaves Settings in one step (history.leave) — E2E proves each (2026-12-23)
+- [x] Blue top bar (gradient, white wordmark, white search, outlined buttons, current page filled and readable on
+      hover, same height on every page) — screenshots 11–17 reviewed
+- [x] Finnhub quotes in main (lossless, zod, serial 1.2 s, 15 s timeout, error mapping) — 8 unit tests
+- [x] Market key (encrypted) + watchlist in settings; IPC + preload + api contract — 3 unit tests
+- [x] Live prices page (search to add, ticker choice, table, refresh while visible, last prices kept between visits)
+- [x] Settings › Stock prices tab (save/test/remove; a wrong key is refused with a plain message — E2E)
+- [x] README (= in-app guide), website line, release notes
+- [x] E2E e2e/prices.spec.ts: fake Finnhub, every value on screen = the reply text; key only in the header;
+      BRK-B asked as BRK.B; no page errors. Smoke test still passes.
+- [x] Automatic updates: electron-updater (semver override → 0 audit findings), GitHub feed, Mac zip +
+      latest-mac.yml, Windows latest.yml; banner + About "Check for updates"; release script/CI upload + check
+- [x] Proved on this Mac with Developer-ID-signed x64 copies and a local feed: 1.1.90 → 1.1.91 on quit;
+      1.1.91 → 1.1.92 via "Check for updates" + banner + "Restart now" (ShipIt relaunched; app reports 1.1.92).
+      Found + fixed: an install failure after "ready" (full disk) left a banner whose button did nothing.
+      Not proved: Windows auto-update (first real update will show it); arm64 Mac.
+- [x] Sizing: no horizontal overflow at 960 / 1200 / 1480 on every page and tab (automated). Fixed: All reported
+      data was 1309 px wide at 960 (long XBRL tags), Live prices 4 px (hidden label + columns). Wide data tables
+      (5 years / 8 quarters, full numbers) scroll inside their own box with the first column pinned — by design.
+- [ ] Live Finnhub check with Jordan's free key; release 1.1.0 (CI Windows + release-mac.sh)

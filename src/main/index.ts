@@ -15,7 +15,9 @@ import { CompanyService } from './company'
 import { isAllowedExternal, openExternalSafely, registerIpc } from './ipc'
 import { DiskCache } from './sec/cache'
 import { SecClient, buildUserAgent } from './sec/client'
+import { QuoteClient } from './market/quotes'
 import { SettingsStore } from './settings'
+import { Updates } from './updater'
 
 // Tests may point Distill at a throw-away data folder.
 if (process.env.DISTILL_USER_DATA) app.setPath('userData', process.env.DISTILL_USER_DATA)
@@ -73,7 +75,13 @@ function start(): void {
         void writeFile(pauseFile, JSON.stringify({ until })).catch(() => undefined)
     })
     const companies = new CompanyService(sec)
-    registerIpc({ window: () => mainWindow, settings, companies, sec, cache })
+    // Tests may point Live prices at a local fake Finnhub; never in the installed app.
+    const testMarketUrl = !app.isPackaged ? process.env.DISTILL_TEST_MARKET_URL : undefined
+    const quotes = new QuoteClient(testMarketUrl ? { baseURL: testMarketUrl } : {})
+    const updates = new Updates((status) =>
+      mainWindow?.webContents.send('distill:update-status', status)
+    )
+    registerIpc({ window: () => mainWindow, settings, companies, sec, cache, quotes, updates })
 
     const createWindow = (): void => {
       const area = screen.getPrimaryDisplay().workAreaSize
@@ -102,6 +110,7 @@ function start(): void {
 
     Menu.setApplicationMenu(buildMenu(isDev, () => mainWindow))
     createWindow()
+    updates.start()
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()
     })

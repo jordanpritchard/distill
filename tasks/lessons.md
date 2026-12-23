@@ -66,3 +66,15 @@ Patterns learned (from research, reviews, and corrections). Each has a rule to p
     the tool gets a broken pipe, and pipefail reports the pipeline as failed. The release check rejected a correctly
     notarized arm64 app (safely: it stopped before uploading). Rule: save the tool's output in a variable, then
     `grep -q … <<<"$out"`. And prove every check both ways (passes the good build, rejects a bad one).
+24. **In this Chromium, `window.scrollTo()` returns a Promise.** `useEffect(() => window.scrollTo(0, 0), …)` handed
+    React that Promise as the effect's cleanup; React called it ("destroy_ is not a function") and the whole window
+    went blank on the first page change. Rule: effect bodies are always blocks (`() => { … }`), and every E2E test
+    records page errors and fails on any.
+25. **A sizing rule only counts if a test measures it.** "No sideways scrolling" looked true on screen, but the
+    measurement found All reported data at 1309 px in a 945 px window (one unbroken XBRL tag) and Live prices 4 px
+    over. Rule: check `scrollWidth <= clientWidth` on every page and tab at 960 / 1200 / 1480, and prove each new
+    check fails on the old bug before trusting it.
+26. **On a Mac, electron-updater says "downloaded" before macOS has prepared the update.** Squirrel then unzips it
+    and can still fail (here: a full disk), after which "Restart now" did nothing. Rule: any updater error resets
+    the status, even after "ready". Prove updates with real signed builds and a local feed, and use a separate
+    data folder: the relaunched copy shares Distill's one-at-a-time lock with any Distill already open.

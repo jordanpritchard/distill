@@ -10,11 +10,15 @@ Distill is a free, open-source desktop app for Mac and Windows. Type a company n
 - **A source for every number.** Click the 📎 next to any number to open the SEC filing it came from.
 - **Notes where judgment was needed.** Anything that needed a choice or a note is marked with ⚑. Click it for a plain-English explanation.
 - **Free.** Distill costs nothing. If you use the Ask feature, you use your own AI account. Several AI companies have free tiers, and you pay only if you go past your AI company's free limit.
+- **Live stock prices (optional).** Follow the price of the stocks you pick, with a free Finnhub key. Prices are shown exactly as Finnhub sends them and are clearly labelled as not coming from SEC filings.
+- **Updates itself.** New versions download in the background and install when you quit Distill.
 
 ## Contents
 
 - [Install Distill](#install-distill)
 - [First run](#first-run)
+- [Live prices (optional)](#live-prices-optional)
+- [Updates](#updates)
 - [Get an AI key](#get-an-ai-key)
 - [The AI models Distill uses](#the-ai-models-distill-uses)
 - [How Distill keeps numbers exact](#how-distill-keeps-numbers-exact)
@@ -69,7 +73,31 @@ Each company has four tabs:
 - **All reported data** — every item the company has reported in its financial data. Search for one (for example "dividends" or "research") and click it to see every value, newest first.
 - **Filings** — every SEC filing, with what each form is in plain English, filters, and a 📎 to open it.
 
+**Getting around:** the **← Back** button at the top left goes back one step, like a web browser, through pages and tabs alike. You can also press **⌘ [** on a Mac or **Alt + ←** on Windows, or use your mouse's back button. Click **Distill** in the top bar to return to the start page.
+
 Every table of numbers, and the Filings tab, has **Export to Excel (CSV)**, **Print** and **Save as PDF** buttons (anything else on screen can be printed with **File → Print**). To make everything bigger or smaller, press **Ctrl +** or **Ctrl −** (on a Mac, **⌘ +** or **⌘ −**).
+
+## Live prices (optional)
+
+Click **Live prices** in the top bar to follow the price of the stocks you choose (up to 20). The prices come from **Finnhub**, a market-data company, not from SEC filings, so they have no 📎 link and are labelled "Prices from Finnhub". Distill shows every value exactly as Finnhub sends it: the price, the change and change %, the previous close, the open, the day's low and high, and the time of the price. The green ▲ and red ▼ simply follow the + or − sign Finnhub sends.
+
+You need a free Finnhub key (no credit card; Finnhub's free plan is for personal use and gives real-time prices for US stocks):
+
+1. In Distill, open **Settings → Stock prices** and click **Open the website**.
+2. Create a free Finnhub account: your name, your email and a password.
+3. Once you're signed in, Finnhub's Dashboard shows your **API Key**. Copy it.
+4. Paste it in **Settings → Stock prices** and click **Save key**. Distill checks it right away.
+
+Then, on the Live prices page, type a company name or ticker to add a stock. If a company has more than one kind of stock (for example GOOGL and GOOG), Distill asks which one you want. Click a company's name to open its SEC data, or ✕ to remove it from the list.
+
+While the page is open and the window isn't minimized, Distill refreshes the prices every 15 seconds (a little less often for long lists, to stay within Finnhub's free limit of 60 requests a minute). When the market is closed, the price is the last one Finnhub has, shown with its date.
+
+## Updates
+
+Distill updates itself. A few times a day it checks for a new version on Distill's [Releases page](https://github.com/jordanpritchard/distill/releases/latest). When there is one, it downloads it in the background and shows **"Distill … is ready"** with a **Restart now** button. If you don't click it, the update installs the next time you quit Distill. **Settings → About** shows which version you have and has a **Check for updates** button.
+
+- On a Mac, Distill needs to be in your **Applications** folder to update itself (not opened straight from the downloaded `.dmg`).
+- Versions before 1.1 don't update themselves. Download the newest version from [distill-tool.com](https://distill-tool.com) once; after that, updates arrive on their own.
 
 ## Get an AI key
 
@@ -220,14 +248,16 @@ Distill follows the SEC's [fair-access rules](https://www.sec.gov/search-filings
 
 ## Privacy
 
-- Distill has no account, no tracking and no ads. There is no Distill server; the app talks only to the SEC and, if you use Ask, to the AI company you chose.
+- Distill has no account, no tracking and no ads. There is no Distill server; the app talks only to the SEC, to GitHub (to check for updates) and, if you use them, to the AI company you chose and to Finnhub.
 - **The SEC** receives your name and email with each request, as it requires.
 - **Your AI company** receives your question, the company's name, ticker and latest report date, today's date, the list of item names the company reports, and (only if you turned on interpretation) the values in the table. It never receives your name, email or files.
-- **Your API key** is stored encrypted on your computer using the system's secure storage (Keychain on Mac, DPAPI on Windows). It is sent only to the AI company it belongs to and is never shown to the app window.
+- **Finnhub** (only if you add a key for Live prices) receives your Finnhub key and the tickers on your Live prices list, while that page is open. It receives nothing else.
+- **GitHub** is where Distill checks for updates. Distill sends nothing about you; like any website, GitHub sees your computer's internet address.
+- **Your keys** (AI and Finnhub) are stored encrypted on your computer using the system's secure storage (Keychain on Mac, DPAPI on Windows). Each is sent only to the company it belongs to and is never shown to the app window.
 
 ## Costs
 
-Distill is free and always will be. The only possible cost is your AI company's charges for the Ask tab, and only past its free limit. Each question is usually one request to your AI company (two if you allow interpretation, and one more if the AI's first reply can't be used). Because each request includes the names of every data item the company reports, it is larger than a typical chat message; your AI company's pricing page shows what that costs. If Distill says you are **out of credits** or have reached your **free limit**, it shows a button that opens your AI company's billing page.
+Distill is free and always will be. Live prices are free with Finnhub's free plan. The only possible cost is your AI company's charges for the Ask tab, and only past its free limit. Each question is usually one request to your AI company (two if you allow interpretation, and one more if the AI's first reply can't be used). Because each request includes the names of every data item the company reports, it is larger than a typical chat message; your AI company's pricing page shows what that costs. If Distill says you are **out of credits** or have reached your **free limit**, it shows a button that opens your AI company's billing page.
 
 ## Troubleshooting
 
@@ -246,6 +276,11 @@ Distill is free and always will be. The only possible cost is your AI company's 
 | "The numbers above are complete, but the AI's explanation could not be added" | The data is fine. Ask again if you still want the explanation. |
 | "… no longer offers the AI model this version of Distill uses" | Download the newest version of Distill from the [Releases page](https://github.com/jordanpritchard/distill/releases/latest). |
 | Key needs to be entered again | After some computer or Distill updates, the saved key can't be unlocked. Paste it again. |
+| "Finnhub didn't accept the key" | Copy the key again from your Finnhub Dashboard and paste it in **Settings → Stock prices**. |
+| "Finnhub's free limit was reached for the moment" | Distill tries again by itself after a minute. If it keeps happening, the same key may be in use in another app. |
+| "Finnhub's free plan doesn't include this stock" | Finnhub's free plan covers US stocks. Remove the stock with ✕. |
+| "Finnhub has no price for this ticker" | Finnhub has no price under that ticker (for example, for a company that is no longer traded). |
+| "Distill couldn't download or install the update" | Distill tries again later by itself. On a Mac, make sure Distill is in your Applications folder. You can always download the newest version from [distill-tool.com](https://distill-tool.com). |
 | A company shows no dashboard | Foreign companies file 20-F or 40-F reports instead of 10-K/10-Q. Their filings are still listed, and their reported data is in **All reported data** when the SEC has it. |
 | The number in the filing looks different | Filings often print tables "in millions" or "in thousands". `$416,161,000,000` appears as `416,161` in a table "in millions". Distill shows the full number exactly as tagged. |
 
@@ -254,7 +289,7 @@ Distill is free and always will be. The only possible cost is your AI company's 
 - It doesn't read filing text (risk factors, management's discussion), Form 4 insider trades, or other data sources. It only reads the SEC's structured financial data and filing lists.
 - It doesn't compare companies side by side or draw charts. Chart axes and growth rates are calculations, which Distill avoids.
 - The Windows installer isn't signed with a paid Microsoft certificate yet, so Windows asks once before installing (see [Windows](#windows)). The Mac version is signed and checked by Apple.
-- It doesn't update itself. Check the [Releases page](https://github.com/jordanpritchard/distill/releases/latest) now and then.
+- Live prices show the latest quote only: no charts, no trading volume, and (with Finnhub's free plan) US stocks only.
 
 ## For developers
 
@@ -278,13 +313,15 @@ DISTILL_SEC_EMAIL=you@example.com npm run verify:verbatim # every displayed valu
 DISTILL_SEC_EMAIL=you@example.com npm run verify:links    # every 📎 link opens (HTTP 200)
 ```
 
-Releases: push a version tag (`git push origin v1.2.3`). GitHub Actions builds the Windows installer into a draft release; then, on the Mac that holds the Developer ID certificate, `scripts/release-mac.sh` builds, signs and notarizes the Mac installers, checks them, uploads them and publishes the release.
+Releases: push a version tag (`git push origin v1.2.3`). GitHub Actions builds the Windows installer into a draft release; then, on the Mac that holds the Developer ID certificate, `scripts/release-mac.sh` builds, signs and notarizes the Mac installers, checks them, uploads them and publishes the release. Each release also carries the automatic-update files (`latest.yml`, `latest-mac.yml`, the Mac `.zip` files and `.blockmap` files); installed copies of Distill read them from the newest release.
 
 Where things live:
 
 - `src/shared/models.ts` — the hard-coded AI models and key instructions
 - `src/main/sec/` — SEC access: rate limit, cache, parsing (numbers are kept as their exact source text)
 - `src/main/ai/` — the AI request plan, its validation, and the optional interpretation
+- `src/main/market/` and `src/shared/market.ts` — Live prices (Finnhub)
+- `src/main/updater.ts` — automatic updates
 - `src/renderer/` — the app window
 
 Pull requests are welcome. The one rule: **Distill never changes, calculates or invents a number.**

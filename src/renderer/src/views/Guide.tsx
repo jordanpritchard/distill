@@ -40,7 +40,7 @@ export function Guide(): React.JSX.Element {
       <div className="guide">
         <div className="row no-print">
           <span className="spacer" />
-          <button className="btn" onClick={() => nav.back()}>
+          <button className="btn" onClick={() => nav.close()}>
             Close the guide
           </button>
         </div>
@@ -63,7 +63,7 @@ export function Guide(): React.JSX.Element {
             } else if (/^https:\/\//.test(href)) {
               void run(api.openExternal(href)).catch(() =>
                 toast(
-                  'For your safety, Distill only opens links to sec.gov, GitHub and the AI companies’ websites.'
+                  'For your safety, Distill only opens links to sec.gov, GitHub, Finnhub and the AI companies’ websites.'
                 )
               )
             }

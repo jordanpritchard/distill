@@ -17,8 +17,10 @@ import type {
   FilingsPage,
   ProviderId,
   PublicSettings,
+  QuoteRow,
   Result,
-  Table
+  Table,
+  UpdateStatus
 } from '../shared/types'
 import { PROVIDER_BY_ID } from '../shared/models'
 import { ask } from './ai/ask'
@@ -27,9 +29,11 @@ import type { CompanyService } from './company'
 import { AppError, toErrorShape } from './errors'
 import { factsToCsv, filingsToCsv, tableToCsv } from './export'
 import { isAllowedExternal } from './external'
+import type { QuoteClient } from './market/quotes'
 import type { DiskCache } from './sec/cache'
 import type { SecClient } from './sec/client'
 import type { SettingsStore } from './settings'
+import type { Updates } from './updater'
 
 export { isAllowedExternal }
 
@@ -49,6 +53,8 @@ export interface Services {
   companies: CompanyService
   sec: SecClient
   cache: DiskCache
+  quotes: QuoteClient
+  updates: Updates
 }
 
 export function registerIpc(s: Services): void {
@@ -128,6 +134,37 @@ export function registerIpc(s: Services): void {
     return true
   })
 
+  // ── Live prices (Finnhub, the user's own key) ──
+  const marketKey = async (): Promise<string> => {
+    const key = await s.settings.getMarketKey()
+    if (!key) {
+      throw new AppError(
+        'no-api-key',
+        'To see live prices, add a free Finnhub key in Settings → Stock prices.'
+      )
+    }
+    return key
+  }
+  handle('distill:saveMarketKey', async (key: unknown) => {
+    await s.settings.setMarketKey(str(key, 1000))
+    return s.settings.getPublic()
+  })
+  handle('distill:removeMarketKey', async () => {
+    await s.settings.removeMarketKey()
+    return s.settings.getPublic()
+  })
+  handle('distill:testMarketKey', async (): Promise<true> => {
+    await s.quotes.quote('AAPL', await marketKey())
+    return true
+  })
+  handle('distill:getQuote', async (ticker: unknown): Promise<QuoteRow> =>
+    s.quotes.quote(str(ticker, 10), await marketKey())
+  )
+  handle('distill:setWatchlist', async (items: unknown) => {
+    await s.settings.setWatchlist(items)
+    return s.settings.getPublic()
+  })
+
   handle('distill:searchCompanies', (q: unknown): Promise<CompanyHit[]> =>
     s.companies.search(str(q, 100))
   )
@@ -202,7 +239,10 @@ export function registerIpc(s: Services): void {
   handle('distill:openExternal', (url: unknown): boolean => {
     const u = str(url, 2000)
     if (!isAllowedExternal(u))
-      throw new AppError('invalid-input', 'Distill only opens sec.gov and AI-provider pages.')
+      throw new AppError(
+        'invalid-input',
+        'Distill only opens sec.gov, AI-provider and Finnhub pages.'
+      )
     void shell.openExternal(u)
     return true
   })
@@ -238,6 +278,12 @@ export function registerIpc(s: Services): void {
     readFile(join(app.getAppPath(), 'README.md'), 'utf8')
   )
   handle('distill:appInfo', () => ({ version: app.getVersion() }))
+  handle('distill:updateStatus', (): UpdateStatus => s.updates.current)
+  handle('distill:checkForUpdates', (): Promise<UpdateStatus> => s.updates.check())
+  handle('distill:restartToUpdate', (): boolean => {
+    s.updates.restartNow()
+    return true
+  })
 }
 
 function safeName(name: string, ext: string): string {

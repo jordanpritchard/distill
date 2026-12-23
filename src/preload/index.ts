@@ -2,6 +2,7 @@
 // No Node.js, no ipcRenderer, no file system is exposed.
 import { contextBridge, ipcRenderer } from 'electron'
 import type { DistillApi } from '../shared/api'
+import type { UpdateStatus } from '../shared/types'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const call = (channel: string, ...args: unknown[]): Promise<any> =>
@@ -15,6 +16,11 @@ const api: DistillApi = {
   removeApiKey: (provider) => call('distill:removeApiKey', provider),
   setActiveProvider: (provider) => call('distill:setActiveProvider', provider),
   testApiKey: (provider) => call('distill:testApiKey', provider),
+  saveMarketKey: (key: string) => call('distill:saveMarketKey', key),
+  removeMarketKey: () => call('distill:removeMarketKey'),
+  testMarketKey: () => call('distill:testMarketKey'),
+  getQuote: (ticker: string) => call('distill:getQuote', ticker),
+  setWatchlist: (items) => call('distill:setWatchlist', items),
   searchCompanies: (q: string) => call('distill:searchCompanies', q),
   loadCompany: (cik: string, refresh = false) => call('distill:loadCompany', cik, refresh),
   getFilings: (cik: string, more = false) => call('distill:getFilings', cik, more),
@@ -35,6 +41,9 @@ const api: DistillApi = {
   clearCache: () => call('distill:clearCache'),
   getGuide: () => call('distill:getGuide'),
   appInfo: () => call('distill:appInfo'),
+  updateStatus: () => call('distill:updateStatus'),
+  checkForUpdates: () => call('distill:checkForUpdates'),
+  restartToUpdate: () => call('distill:restartToUpdate'),
   onMenu: (cb: (action: 'print' | 'pdf' | 'guide') => void): (() => void) => {
     const handlers: [string, () => void][] = [
       ['distill:menu-print', () => cb('print')],
@@ -43,6 +52,11 @@ const api: DistillApi = {
     ]
     handlers.forEach(([ch, h]) => ipcRenderer.on(ch, h))
     return () => handlers.forEach(([ch, h]) => ipcRenderer.removeListener(ch, h))
+  },
+  onUpdateStatus: (cb: (status: UpdateStatus) => void): (() => void) => {
+    const h = (_e: unknown, status: UpdateStatus): void => cb(status)
+    ipcRenderer.on('distill:update-status', h)
+    return () => ipcRenderer.removeListener('distill:update-status', h)
   }
 }
 

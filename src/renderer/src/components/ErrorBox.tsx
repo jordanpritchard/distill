@@ -3,13 +3,18 @@ import type { AppErrorShape } from '../../../shared/types'
 import { api } from '../lib/api'
 import { useApp } from '../lib/app-context'
 
+const KEY_TABS = { api: 'API Key', prices: 'Stock prices' } as const
+
 /** A plain-English error with the one action that fixes it. */
 export function ErrorBox({
   error,
-  onRetry
+  onRetry,
+  keyTab = 'api'
 }: {
   error: AppErrorShape
   onRetry?: () => void
+  /** Where a missing or wrong key is fixed: the AI key (default) or the Finnhub key. */
+  keyTab?: keyof typeof KEY_TABS
 }): React.JSX.Element {
   const { nav } = useApp()
   const [now, setNow] = useState(() => Date.now())
@@ -30,8 +35,8 @@ export function ErrorBox({
       ) : null}
       <div className="row" style={{ marginTop: '0.7rem' }}>
         {(error.code === 'no-api-key' || error.code === 'bad-key') && (
-          <button className="btn" onClick={() => nav.openSettings('api')}>
-            Open Settings → API Key
+          <button className="btn" onClick={() => nav.openSettings(keyTab)}>
+            Open Settings → {KEY_TABS[keyTab]}
           </button>
         )}
         {error.code === 'no-sec-contact' && (

@@ -8,8 +8,11 @@ import type {
   FilingsPage,
   ProviderId,
   PublicSettings,
+  QuoteRow,
   Result,
-  Table
+  Table,
+  UpdateStatus,
+  WatchItem
 } from './types'
 
 export type MenuAction = 'print' | 'pdf' | 'guide'
@@ -25,6 +28,11 @@ export interface DistillApi {
   removeApiKey(provider: ProviderId): Promise<Result<PublicSettings>>
   setActiveProvider(provider: ProviderId): Promise<Result<PublicSettings>>
   testApiKey(provider: ProviderId): Promise<Result<true>>
+  saveMarketKey(key: string): Promise<Result<PublicSettings>>
+  removeMarketKey(): Promise<Result<PublicSettings>>
+  testMarketKey(): Promise<Result<true>>
+  getQuote(ticker: string): Promise<Result<QuoteRow>>
+  setWatchlist(items: WatchItem[]): Promise<Result<PublicSettings>>
   searchCompanies(q: string): Promise<Result<CompanyHit[]>>
   loadCompany(cik: string, refresh?: boolean): Promise<Result<CompanyData>>
   getFilings(cik: string, more?: boolean): Promise<Result<FilingsPage>>
@@ -41,5 +49,10 @@ export interface DistillApi {
   clearCache(): Promise<Result<boolean>>
   getGuide(): Promise<Result<string>>
   appInfo(): Promise<Result<{ version: string }>>
+  updateStatus(): Promise<Result<UpdateStatus>>
+  checkForUpdates(): Promise<Result<UpdateStatus>>
+  restartToUpdate(): Promise<Result<boolean>>
   onMenu(cb: (action: MenuAction) => void): () => void
+  /** Called whenever the automatic update moves on (checking, downloading, ready…). */
+  onUpdateStatus(cb: (status: UpdateStatus) => void): () => void
 }

@@ -2,6 +2,13 @@
 
 Website: **[distill-tool.com](https://distill-tool.com)**
 
+## New in 1.1
+
+- **Live prices.** A new page follows the price of the stocks you pick, up to 20. It needs a free key from Finnhub, a market-data company (Settings → Stock prices walks you through it). Prices are shown exactly as Finnhub sends them and are labelled as not coming from SEC filings.
+- **A Back button** at the top left, which works like a web browser's: it goes back through pages and tabs. (Also ⌘ [ on a Mac, Alt + ← on Windows, or your mouse's back button.)
+- **Automatic updates.** From 1.1 on, Distill downloads new versions by itself and installs them when you quit it. If you have 1.0.x, install 1.1 by hand this once.
+- A new blue top bar, and every page now fits the window with no sideways scrolling, down to the smallest window size.
+
 ## Download
 
 | Your computer | File |

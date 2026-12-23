@@ -1,16 +1,26 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { PublicSettings } from '../../shared/types'
 import { ErrorBox, Loading } from './components/ErrorBox'
 import { SearchBox } from './components/SearchBox'
 import { api, errorShape, run } from './lib/api'
 import { AppContext, ToastProvider, useToast, type Nav, type SettingsTab } from './lib/app-context'
-import { Company, type CompanyTab } from './views/Company'
+import * as history from './lib/history'
+import type { Screen } from './lib/history'
+import { useUpdateStatus } from './lib/updates'
+import { Company } from './views/Company'
 import { Guide } from './views/Guide'
 import { Home } from './views/Home'
+import { Prices } from './views/Prices'
 import { Settings } from './views/Settings'
 import { Setup } from './views/Setup'
 
-type View = 'home' | 'company' | 'settings' | 'guide'
+/** True when keys typed now belong to a text box (so Alt+← moves the cursor, not the page). */
+function typingIn(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+  )
+}
 
 function Shell({
   settings,
@@ -20,50 +30,84 @@ function Shell({
   setSettings: (s: PublicSettings) => void
 }): React.JSX.Element {
   const toast = useToast()
+  const update = useUpdateStatus()
   const [setupDone, setSetupDone] = useState(!!settings.secName && !!settings.secEmail)
-  const [view, setView] = useState<View>('home')
-  const [company, setCompany] = useState<{ cik: string; name: string } | null>(null)
-  const [companyTab, setCompanyTab] = useState<CompanyTab>('overview')
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>('api')
-  const lastMain = useRef<View>('home') // where "Done"/"Close" returns to
+  const [stack, setStack] = useState<Screen[]>([{ view: 'home' }])
+  const screen = history.current(stack)
+  const company = history.lastCompany(stack) // stays open (hidden) while other pages show
+  const view = screen.view
 
-  const go = useCallback((v: View) => {
-    if (v === 'home' || v === 'company') lastMain.current = v
-    setView(v)
-    window.scrollTo(0, 0)
-  }, [])
+  const go = useCallback((s: Screen) => setStack((st) => history.push(st, s)), [])
 
   const nav: Nav = useMemo(
     () => ({
-      home: () => go('home'),
-      back: () => go(lastMain.current),
+      home: () => go({ view: 'home' }),
+      back: () => setStack(history.back),
+      canGoBack: stack.length > 1,
+      close: () => setStack(history.leave),
       openCompany: (cik, name) => {
-        setCompany((c) => (c?.cik === cik ? c : { cik, name }))
-        setCompanyTab((t) => (company?.cik === cik ? t : 'overview'))
-        go('company')
+        // Back where you left this company: the tab you last had open.
+        const before = stack.findLast((s) => s.view === 'company' && s.cik === cik)
+        go({
+          view: 'company',
+          cik,
+          name,
+          tab: before?.view === 'company' ? before.tab : 'overview'
+        })
       },
-      openSettings: (tab) => {
-        if (tab) setSettingsTab(tab)
-        go('settings')
+      openSettings: (tab?: SettingsTab) => {
+        const before = stack.findLast((s) => s.view === 'settings')
+        go({ view: 'settings', tab: tab ?? (before?.view === 'settings' ? before.tab : 'api') })
       },
-      openGuide: () => go('guide')
+      openGuide: () => go({ view: 'guide' }),
+      openPrices: () => go({ view: 'prices' })
     }),
-    [go, company]
+    [go, stack]
   )
+
+  // A new page starts at the top (switching tabs within a page doesn't scroll).
+  const pageKey = view === 'company' ? `company:${screen.cik}` : view
+  useEffect(() => {
+    window.scrollTo(0, 0) // (returns a Promise in this Chromium: never hand it back to React)
+  }, [pageKey])
+
+  // Back like a web browser: ⌘[ on a Mac, Alt+← on Windows, and a mouse's back button.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      const bracket = e.metaKey && !e.shiftKey && e.key === '['
+      const arrow = e.altKey && e.key === 'ArrowLeft' && !typingIn(e.target)
+      if (bracket || arrow) {
+        e.preventDefault()
+        setStack(history.back)
+      }
+    }
+    const onMouse = (e: MouseEvent): void => {
+      if (e.button === 3) {
+        e.preventDefault()
+        setStack(history.back)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('mouseup', onMouse)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('mouseup', onMouse)
+    }
+  }, [])
 
   // Menu: File → Print / Save as PDF, Help → Distill guide
   useEffect(
     () =>
       api.onMenu((action) => {
         if (action === 'print') void api.print()
-        else if (action === 'guide') go('guide')
+        else if (action === 'guide') go({ view: 'guide' })
         else
-          void run(api.savePdf(company && view === 'company' ? company.name : 'Distill')).then(
+          void run(api.savePdf(view === 'company' ? screen.name : 'Distill')).then(
             (p) => p && toast(`Saved: ${p}`),
             (e) => toast(errorShape(e).message)
           )
       }),
-    [go, company, view, toast]
+    [go, screen, view, toast]
   )
 
   // Keep the recent-companies list current after a company loads.
@@ -81,35 +125,67 @@ function Shell({
     )
   }
 
+  const here = (v: Screen['view']): 'page' | undefined => (view === v ? 'page' : undefined)
+
   return (
     <AppContext.Provider value={ctx}>
       <header className="topbar">
+        <button
+          className="btn top-btn"
+          onClick={() => nav.back()}
+          disabled={!nav.canGoBack}
+          title="Back (⌘[ on a Mac, Alt+← on Windows)"
+        >
+          <span aria-hidden>←</span> Back
+        </button>
         <button className="wordmark" onClick={() => nav.home()} aria-label="Distill — home">
           Dist<span>ill</span>
         </button>
         {view !== 'home' ? (
-          <div className="search-wrap">
+          <div className="top-search">
             <SearchBox
-              placeholder="Find another company"
+              placeholder="Find a company"
               onPick={(h) => nav.openCompany(h.cik, h.name)}
             />
           </div>
         ) : (
           <span className="spacer" />
         )}
-        <span className="spacer" />
-        {company && view !== 'company' && (
-          <button className="btn" onClick={() => go('company')}>
-            ← {company.name}
+        <nav className="top-nav" aria-label="Distill">
+          <button
+            className="btn top-btn"
+            aria-current={here('prices')}
+            onClick={() => nav.openPrices()}
+          >
+            Live prices
           </button>
-        )}
-        <button className="btn" onClick={() => nav.openGuide()}>
-          Help
-        </button>
-        <button className="btn" onClick={() => nav.openSettings()}>
-          Settings
-        </button>
+          <button
+            className="btn top-btn"
+            aria-current={here('guide')}
+            onClick={() => nav.openGuide()}
+          >
+            Help
+          </button>
+          <button
+            className="btn top-btn"
+            aria-current={here('settings')}
+            onClick={() => nav.openSettings()}
+          >
+            Settings
+          </button>
+        </nav>
       </header>
+      {update.state === 'ready' && (
+        <div className="update-bar no-print" role="status">
+          <span>
+            <strong>Distill {update.version} is ready.</strong> It installs the next time you quit
+            Distill.
+          </span>
+          <button className="btn primary" onClick={() => void api.restartToUpdate()}>
+            Restart now
+          </button>
+        </div>
+      )}
       {view === 'home' && <Home />}
       {company && (
         <div hidden={view !== 'company'}>
@@ -117,12 +193,15 @@ function Shell({
             key={company.cik}
             cik={company.cik}
             name={company.name}
-            tab={companyTab}
-            setTab={setCompanyTab}
+            tab={company.tab}
+            setTab={(tab) => go({ ...company, tab })}
           />
         </div>
       )}
-      {view === 'settings' && <Settings tab={settingsTab} setTab={setSettingsTab} />}
+      {view === 'prices' && <Prices />}
+      {view === 'settings' && (
+        <Settings tab={screen.tab} setTab={(tab) => go({ view: 'settings', tab })} />
+      )}
       {view === 'guide' && <Guide />}
     </AppContext.Provider>
   )
@@ -156,15 +235,21 @@ export default function App(): React.JSX.Element {
                   providersWithKey: [],
                   azureEndpoint: '',
                   recent: [],
-                  keyNeedsReentry: []
+                  keyNeedsReentry: [],
+                  hasMarketKey: false,
+                  marketKeyNeedsReentry: false,
+                  watchlist: []
                 },
                 setSettings,
                 nav: {
                   home: load,
                   back: load,
+                  canGoBack: false,
+                  close: load,
                   openCompany: load,
                   openSettings: load,
-                  openGuide: load
+                  openGuide: load,
+                  openPrices: load
                 }
               }}
             >

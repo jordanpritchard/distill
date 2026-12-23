@@ -9,16 +9,21 @@ import {
   type ReactNode
 } from 'react'
 import type { PublicSettings } from '../../../shared/types'
+import type { SettingsTab } from './history'
 
-export type SettingsTab = 'api' | 'sec' | 'data' | 'about'
+export type { SettingsTab }
 
 export interface Nav {
   home(): void
-  /** Back to the home page or company page the user was on before Settings / Help. */
+  /** One step back, like a web browser: the previous page or tab. */
   back(): void
+  canGoBack: boolean
+  /** Leaves this page (all of its tabs) for the page you were on before it. */
+  close(): void
   openCompany(cik: string, name: string): void
   openSettings(tab?: SettingsTab): void
   openGuide(): void
+  openPrices(): void
 }
 
 export interface AppCtx {

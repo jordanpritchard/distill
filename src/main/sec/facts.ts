@@ -1,29 +1,10 @@
 import type { Fact } from '../../shared/types'
+import { parseJsonKeepingNumberText } from '../json'
 import { filingUrl, padCik } from './links'
 
-type Reviver = (
-  this: unknown,
-  key: string,
-  value: unknown,
-  context?: { source?: string }
-) => unknown
-
-/**
- * Keeps every "val" as the exact characters SEC sent (e.g. "0.10" stays "0.10", and integers
- * beyond 2^53 keep every digit). Uses JSON.parse source-text access (V8 / Node 21+).
- */
-const keepValSourceText: Reviver = function (key, value, context) {
-  if (key === 'val' && typeof value === 'number') {
-    if (context?.source === undefined) {
-      throw new Error('This runtime cannot read numbers losslessly; refusing to continue.')
-    }
-    return context.source
-  }
-  return value
-}
-
+/** Keeps every "val" as the exact characters SEC sent (e.g. "0.10" stays "0.10"). */
 export function parseJsonLossless(text: string): unknown {
-  return JSON.parse(text, keepValSourceText as Parameters<typeof JSON.parse>[1])
+  return parseJsonKeepingNumberText(text, (key) => key === 'val')
 }
 
 interface RawFact {
