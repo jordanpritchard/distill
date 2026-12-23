@@ -70,8 +70,9 @@ Rule zero: no number Distill shows may be computed, rounded, scaled or written b
 
 ## 9. Mac signing + notarization — v1.0.3
 - [x] Signing key + certificate request made on this Mac (key never leaves it)
-- [ ] Developer ID Application certificate issued (user, developer.apple.com) and installed in the login keychain
-- [ ] Notarization credentials saved as keychain profile `distill-notary` (user types the app-specific password)
+- [x] Developer ID Application certificate issued (user, developer.apple.com) and installed in the login keychain;
+      test signature OK, "Always Allow" given, re-sign proved no prompt
+- [x] Notarization credentials saved as keychain profile `distill-notary` (validated by Apple)
 - [x] electron-builder: Developer ID signing, hardened runtime, notarize; entitlements = allow-jit only (Electron's
       own default for app/renderer/GPU)
 - [x] Build without a certificate checked: unsigned (documented `-c.mac.identity=-` fallback verified, ad-hoc valid)
@@ -79,8 +80,11 @@ Rule zero: no number Distill shows may be computed, rounded, scaled or written b
       (codesign, hardened runtime, stapler, spctl on the app inside each DMG), runs the packaged test, uploads,
       waits for CI's files, publishes, checks the download links
 - [x] README, website and release notes: Mac first launch is now one "Open" click
-- [ ] v1.0.3 released with signed + notarized DMGs; quarantined download opens with only the standard
-      "downloaded from the internet" question
+- [x] v1.0.3 released (2026-12-23 19:51Z, latest): both DMGs notarized + stapled; spctl "accepted, source=Notarized
+      Developer ID" on both; syspolicy_check "ready for distribution" on a quarantined copy; packaged test passes on
+      the signed x64 build; 3 download links 206; downloaded x64 DMG identical to the tested one
+- [x] release-mac.sh fix: `tool | grep -q` under pipefail failed falsely on arm64 (nothing was published); checks now
+      read saved output; fixed check passes on 1.0.3 and rejects the unsigned 1.0.2 DMG
 
 ## Review
 

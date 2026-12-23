@@ -42,12 +42,16 @@ for arch in arm64 x64; do
   mnt=$(mktemp -d)
   hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
   app="$mnt/Distill.app"
+  # Each tool's output is saved before searching it: with pipefail, `tool | grep -q` fails whenever grep
+  # stops reading early and the tool gets a broken pipe.
   ok=1
+  sig=$(codesign -dvv "$app" 2>&1) || ok=0
+  gk=$(spctl --assess --type execute -vv "$app" 2>&1) || ok=0
   codesign --verify --deep --strict "$app" || ok=0
-  codesign -dvv "$app" 2>&1 | grep -q '^Authority=Developer ID Application: ' || ok=0
-  codesign -dvv "$app" 2>&1 | grep -q 'flags=0x10000(runtime)' || ok=0
+  grep -q '^Authority=Developer ID Application: ' <<<"$sig" || ok=0
+  grep -q 'flags=0x10000(runtime)' <<<"$sig" || ok=0
   xcrun stapler validate -q "$app" || ok=0
-  spctl --assess --type execute -vv "$app" 2>&1 | grep -q 'source=Notarized Developer ID' || ok=0
+  grep -q 'source=Notarized Developer ID' <<<"$gk" || ok=0
   hdiutil detach "$mnt" >/dev/null
   rmdir "$mnt"
   [ "$ok" = 1 ] || fail "$dmg: the app inside isn't properly signed, notarized and stapled."

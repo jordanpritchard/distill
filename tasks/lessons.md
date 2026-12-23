@@ -62,3 +62,7 @@ Patterns learned (from research, reviews, and corrections). Each has a rule to p
     here (`openssl req`, key never leaves the Mac), the exact Apple page opened, and Downloads watched for the
     certificate. Passwords go into a Terminal window the person types into (`notarytool store-credentials`),
     never into chat.
+23. **`tool | grep -q` under `set -o pipefail` can fail even when the text is there.** grep stops at the first match,
+    the tool gets a broken pipe, and pipefail reports the pipeline as failed. The release check rejected a correctly
+    notarized arm64 app (safely: it stopped before uploading). Rule: save the tool's output in a variable, then
+    `grep -q … <<<"$out"`. And prove every check both ways (passes the good build, rejects a bad one).
