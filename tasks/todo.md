@@ -168,4 +168,5 @@ Jordan chose: company pages only, big panel from the right, remove the Ask tab, 
 - [x] No sideways scrolling with the panel open at 960×640 / 1200 / 1480 — E2E; screenshots 19–24 reviewed
 - [x] Button restyled after Jordan said the 💬 version "looks too AI": solid blue, plain outline icon (2026-12-23)
 - [x] README (How Ask works), release notes "New in 1.2", key-panel wording; version 1.2.0
-- [ ] Release v1.2.0 (after Jordan OKs the new button)
+- [x] Released v1.2.0 (published 2026-12-24 04:33Z, latest): 12 assets; DMGs + update zips signed, notarized,
+      stapled; packaged-app test passed; Windows CI passed; latest.yml + latest-mac.yml say 1.2.0
