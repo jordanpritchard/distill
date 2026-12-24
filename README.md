@@ -64,7 +64,7 @@ Distill asks for two things:
 1. **Your name and email (required).** The SEC asks every program that downloads its data to say who is using it. Distill sends these only to the SEC, inside each request, and nowhere else.
 2. **An AI key (optional).** You need it only for the **Ask** tab. The dashboard, all reported data and the filings list work without one. You can add a key later in **Settings → API Key**.
 
-Then type a company name, ticker (like `AAPL`) or SEC CIK number, and pick the company.
+Then type a company name, ticker (like `AAPL`) or SEC CIK number, and pick the company. Companies you've opened appear under **Recently viewed** on the start page; click the ✕ on one to remove it.
 
 Each company has four tabs:
 

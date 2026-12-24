@@ -21,6 +21,7 @@ const api: DistillApi = {
   testMarketKey: () => call('distill:testMarketKey'),
   getQuote: (ticker: string) => call('distill:getQuote', ticker),
   setWatchlist: (items) => call('distill:setWatchlist', items),
+  removeRecent: (cik: string) => call('distill:removeRecent', cik),
   searchCompanies: (q: string) => call('distill:searchCompanies', q),
   loadCompany: (cik: string, refresh = false) => call('distill:loadCompany', cik, refresh),
   getFilings: (cik: string, more = false) => call('distill:getFilings', cik, more),

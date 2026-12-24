@@ -251,6 +251,28 @@ describe('Live prices: the key and the list', () => {
   })
 })
 
+describe('Recently viewed', () => {
+  let dir = ''
+  afterEach(() => dir && rmSync(dir, { recursive: true, force: true }))
+  it('removes one company with its ✕ and keeps the others, also after a restart', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'distill-recent-'))
+    const file = join(dir, 'settings.json')
+    const vault: KeyVault = {
+      available: async () => true,
+      encrypt: async (x) => Buffer.from(x),
+      decrypt: async (b) => b.toString()
+    }
+    const s = new SettingsStore(file, vault)
+    const hit = (cik: string, name: string) => ({ cik, name, tickers: [], exchange: '' })
+    await s.addRecent(hit('0000320193', 'Apple Inc.'))
+    await s.addRecent(hit('0000789019', 'MICROSOFT CORP'))
+    await s.removeRecent('0000320193')
+    expect(new SettingsStore(file, vault).getPublic().recent.map((r) => r.name)).toEqual([
+      'MICROSOFT CORP'
+    ])
+  })
+})
+
 describe('Back button history', () => {
   const home: Screen = { view: 'home' }
   const aapl = (tab: 'overview' | 'ask' | 'all' | 'filings'): Screen => ({

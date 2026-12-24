@@ -148,4 +148,7 @@ Plan: ~/.claude/plans/warm-pondering-lamport-of-9f2fcec7-9c7b-4748-9d47-d95c2f96
 - [x] Released v1.1.0 (published 2026-12-23 21:25Z, latest): both DMGs + update zips signed, notarized, stapled;
       packaged-app test passed; Windows CI passed; latest.yml + latest-mac.yml served at releases/latest say 1.1.0;
       the shipped app-update.yml points at github jordanpritchard/distill; website line live
+- [x] 1.1.1: ✕ on each Recently viewed tile (settings.removeRecent + IPC; unit test; E2E removes it and it stays
+      gone). Release 1.1.1 is also the first real GitHub auto-update test (Jordan's /Applications copy is 1.1.0;
+      the released 1.1.0 build's check against GitHub said "latest version: 1.1.0" before this release).
 - [ ] Live Finnhub check with a real free key (Jordan signs up and pastes it into Distill himself): AAPL, BRK-B

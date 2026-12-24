@@ -2,6 +2,10 @@
 
 Website: **[distill-tool.com](https://distill-tool.com)**
 
+## New in 1.1.1
+
+- Remove a company from **Recently viewed** on the start page with the ✕ in its corner. (If you have 1.1.0, this update installs by itself.)
+
 ## New in 1.1
 
 - **Live prices.** A new page follows the price of the stocks you pick, up to 20. It needs a free key from Finnhub, a market-data company (Settings → Stock prices walks you through it). Prices are shown exactly as Finnhub sends them and are labelled as not coming from SEC filings.

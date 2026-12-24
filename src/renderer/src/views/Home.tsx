@@ -1,8 +1,17 @@
 import { SearchBox } from '../components/SearchBox'
-import { useApp } from '../lib/app-context'
+import { api, errorShape, run } from '../lib/api'
+import { useApp, useToast } from '../lib/app-context'
 
 export function Home(): React.JSX.Element {
-  const { nav, settings } = useApp()
+  const { nav, settings, setSettings } = useApp()
+  const toast = useToast()
+  const remove = async (cik: string): Promise<void> => {
+    try {
+      setSettings(await run(api.removeRecent(cik)))
+    } catch (e) {
+      toast(errorShape(e).message)
+    }
+  }
   return (
     <main className="page">
       <div className="home">
@@ -17,10 +26,20 @@ export function Home(): React.JSX.Element {
             <h2>Recently viewed</h2>
             <div className="tiles">
               {settings.recent.map((r) => (
-                <button key={r.cik} className="tile" onClick={() => nav.openCompany(r.cik, r.name)}>
-                  <strong>{r.name}</strong>
-                  <span>{[r.tickers.join(', '), r.exchange].filter(Boolean).join(' · ')}</span>
-                </button>
+                <div key={r.cik} className="tile-wrap">
+                  <button className="tile" onClick={() => nav.openCompany(r.cik, r.name)}>
+                    <strong>{r.name}</strong>
+                    <span>{[r.tickers.join(', '), r.exchange].filter(Boolean).join(' · ')}</span>
+                  </button>
+                  <button
+                    className="tile-remove"
+                    aria-label={`Remove ${r.name} from Recently viewed`}
+                    title="Remove from Recently viewed"
+                    onClick={() => void remove(r.cik)}
+                  >
+                    ✕
+                  </button>
+                </div>
               ))}
             </div>
           </section>

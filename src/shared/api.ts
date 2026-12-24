@@ -33,6 +33,7 @@ export interface DistillApi {
   testMarketKey(): Promise<Result<true>>
   getQuote(ticker: string): Promise<Result<QuoteRow>>
   setWatchlist(items: WatchItem[]): Promise<Result<PublicSettings>>
+  removeRecent(cik: string): Promise<Result<PublicSettings>>
   searchCompanies(q: string): Promise<Result<CompanyHit[]>>
   loadCompany(cik: string, refresh?: boolean): Promise<Result<CompanyData>>
   getFilings(cik: string, more?: boolean): Promise<Result<FilingsPage>>

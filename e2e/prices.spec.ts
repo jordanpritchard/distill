@@ -254,6 +254,17 @@ test('Back button, Live prices with a key, values exactly as sent, no sideways s
   await expect(row('AAPL')).toHaveCount(1)
   await expect(row('GOOG')).toHaveCount(0)
 
+  // Recently viewed: each company can be removed with its ✕, and stays removed
+  await page.getByRole('button', { name: 'Distill — home' }).click()
+  await expect(page.getByRole('heading', { name: 'Recently viewed' })).toBeVisible()
+  await page.screenshot({ path: join(SHOTS, '18-home-recent.png') })
+  await page.getByRole('button', { name: 'Remove Apple Inc. from Recently viewed' }).click()
+  await expect(page.getByRole('heading', { name: 'Recently viewed' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Live prices', exact: true }).click()
+  await page.getByRole('button', { name: 'Distill — home' }).click()
+  await expect(page.getByRole('heading', { name: 'Look up a company' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recently viewed' })).toHaveCount(0)
+
   // Nothing went wrong behind the scenes
   expect(pageErrors).toEqual([])
 })

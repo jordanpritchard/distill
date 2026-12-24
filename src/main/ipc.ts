@@ -165,6 +165,10 @@ export function registerIpc(s: Services): void {
     return s.settings.getPublic()
   })
 
+  handle('distill:removeRecent', async (cik: unknown) => {
+    await s.settings.removeRecent(str(cik, 10))
+    return s.settings.getPublic()
+  })
   handle('distill:searchCompanies', (q: unknown): Promise<CompanyHit[]> =>
     s.companies.search(str(q, 100))
   )

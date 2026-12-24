@@ -248,4 +248,10 @@ export class SettingsStore {
     this.data.recent = [hit, ...this.data.recent.filter((r) => r.cik !== hit.cik)].slice(0, 8)
     await this.save()
   }
+
+  /** The ✕ on a "Recently viewed" tile. */
+  async removeRecent(cik: string): Promise<void> {
+    this.data.recent = this.data.recent.filter((r) => r.cik !== cik)
+    await this.save()
+  }
 }

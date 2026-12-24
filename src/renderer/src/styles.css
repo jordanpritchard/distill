@@ -562,6 +562,31 @@ table.data tbody tr:hover td {
 .tile:hover {
   border-color: var(--accent);
 }
+/* Each "Recently viewed" tile has an ✕ in its corner to remove it. */
+.tile-wrap {
+  position: relative;
+}
+.tile-wrap .tile {
+  width: 100%;
+  height: 100%;
+  padding-right: 3.2rem;
+}
+.tile-remove {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+.tile-remove:hover {
+  background: var(--soft);
+  color: var(--text);
+}
 .tile strong {
   display: block;
   font-size: 1.05rem;
