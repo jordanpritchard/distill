@@ -1,7 +1,7 @@
 // Distill's Back button works like a web browser's: every page you open and every tab you switch to
 // is a step, and Back retraces them. Kept free of React so it can be tested on its own.
 
-export type CompanyTab = 'overview' | 'ask' | 'all' | 'filings'
+export type CompanyTab = 'overview' | 'all' | 'filings'
 export type SettingsTab = 'api' | 'prices' | 'sec' | 'data' | 'about'
 
 export type Screen =

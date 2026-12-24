@@ -187,10 +187,10 @@ test('Back button, Live prices with a key, values exactly as sent, no sideways s
   // A name opens that company; then Back retraces tabs and pages, like a web browser
   await row('AAPL').getByRole('button', { name: 'Apple Inc.' }).click()
   await expect(page.locator('[data-card="revenue"] [data-fact]').first()).toBeVisible()
-  await page.getByRole('tab', { name: 'Ask' }).click()
+  await page.getByRole('tab', { name: 'All reported data' }).click()
   await page.getByRole('tab', { name: 'Filings' }).click()
   await back()
-  await selectedTab('Ask').toHaveAttribute('aria-selected', 'true')
+  await selectedTab('All reported data').toHaveAttribute('aria-selected', 'true')
   await back()
   await selectedTab('Overview').toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('Meta+BracketLeft') // ⌘[ on a Mac
@@ -225,7 +225,7 @@ test('Back button, Live prices with a key, values exactly as sent, no sideways s
       .getByRole('button', { name: /Apple Inc/ })
       .first()
       .click()
-    for (const tab of ['Overview', 'Ask', 'All reported data', 'Filings']) {
+    for (const tab of ['Overview', 'All reported data', 'Filings']) {
       await page.getByRole('tab', { name: tab, exact: true }).click()
       await page.waitForTimeout(300)
       await noSideways(`${width} company ${tab}`)

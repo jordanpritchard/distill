@@ -78,3 +78,9 @@ Patterns learned (from research, reviews, and corrections). Each has a rule to p
     and can still fail (here: a full disk), after which "Restart now" did nothing. Rule: any updater error resets
     the status, even after "ready". Prove updates with real signed builds and a local feed, and use a separate
     data folder: the relaunched copy shares Distill's one-at-a-time lock with any Distill already open.
+27. **A `position: fixed` element always has `offsetParent === null`.** A test helper that used `offsetParent` to
+    mean "visible" said the open Ask panel was hidden. Rule: check visibility with `getClientRects().length`.
+28. **A scroll box silently stops at its end.** "Scroll the new question to the top" did nothing useful while the
+    answer was still loading, because there wasn't enough content below the question. Rule: give the newest turn
+    `min-height: 100%` of the box, scroll to the element's offset minus the box's padding, and have the E2E test
+    measure where the question ends up.

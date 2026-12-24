@@ -5,13 +5,12 @@ import { api, downloadedAt, errorShape, run } from '../lib/api'
 import { useToast } from '../lib/app-context'
 import type { CompanyTab } from '../lib/history'
 import { AllData } from './AllData'
-import { Ask } from './Ask'
+import { AskChat } from './AskChat'
 import { Filings } from './Filings'
 import { Overview } from './Overview'
 
 const TABS: { id: CompanyTab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'ask', label: 'Ask' },
   { id: 'all', label: 'All reported data' },
   { id: 'filings', label: 'Filings' }
 ]
@@ -95,7 +94,7 @@ export function Company({
   ].filter(Boolean)
 
   return (
-    <main className="page">
+    <main className="page has-chat">
       <div className="print-only">
         <p>
           <strong>Distill</strong> — numbers exactly as filed with the SEC. Printed{' '}
@@ -144,11 +143,6 @@ export function Company({
           <Overview data={data} />
         </div>
       )}
-      {visited.has('ask') && (
-        <div hidden={tab !== 'ask'}>
-          <Ask cik={info.cik} companyName={info.name} />
-        </div>
-      )}
       {visited.has('all') && (
         <div hidden={tab !== 'all'}>
           <AllData cik={info.cik} companyName={info.name} concepts={data.concepts} />
@@ -159,6 +153,7 @@ export function Company({
           <Filings cik={info.cik} companyName={info.name} />
         </div>
       )}
+      <AskChat cik={info.cik} companyName={info.name} />
     </main>
   )
 }

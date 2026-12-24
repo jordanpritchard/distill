@@ -108,10 +108,11 @@ test('first run, search, dashboard, filings, all data, settings, guide', async (
   await checkVerbatim(page)
   await page.screenshot({ path: join(SHOTS, '05-quarters.png'), fullPage: true })
 
-  // 4. Ask without a key → clear guidance
-  await page.getByRole('tab', { name: 'Ask' }).click()
+  // 4. Ask (the "Ask a question" button) without a key → clear guidance
+  await page.getByRole('button', { name: 'Ask a question about Apple Inc.' }).click()
   await expect(page.getByText('Add an AI key to ask questions')).toBeVisible()
-  await page.screenshot({ path: join(SHOTS, '06-ask-no-key.png') })
+  await page.screenshot({ animations: 'disabled', path: join(SHOTS, '06-ask-no-key.png') })
+  await page.getByRole('button', { name: 'Close Ask' }).click()
 
   // 5. All reported data → one item's full history
   await page.getByRole('tab', { name: 'All reported data' }).click()

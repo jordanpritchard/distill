@@ -3,6 +3,7 @@ import type { PublicSettings } from '../../shared/types'
 import { ErrorBox, Loading } from './components/ErrorBox'
 import { SearchBox } from './components/SearchBox'
 import { api, errorShape, run } from './lib/api'
+import { chat } from './lib/conversations'
 import { AppContext, ToastProvider, useToast, type Nav, type SettingsTab } from './lib/app-context'
 import * as history from './lib/history'
 import type { Screen } from './lib/history'
@@ -39,10 +40,17 @@ function Shell({
 
   const go = useCallback((s: Screen) => setStack((st) => history.push(st, s)), [])
 
+  // Back closes the Ask panel first, when it's open on the company you're looking at.
+  const goBack = useCallback(() => {
+    const s = history.current(stack)
+    if (s.view === 'company' && chat.openFor() === s.cik) chat.close()
+    else setStack(history.back)
+  }, [stack])
+
   const nav: Nav = useMemo(
     () => ({
       home: () => go({ view: 'home' }),
-      back: () => setStack(history.back),
+      back: goBack,
       canGoBack: stack.length > 1,
       close: () => setStack(history.leave),
       openCompany: (cik, name) => {
@@ -62,7 +70,7 @@ function Shell({
       openGuide: () => go({ view: 'guide' }),
       openPrices: () => go({ view: 'prices' })
     }),
-    [go, stack]
+    [go, goBack, stack]
   )
 
   // A new page starts at the top (switching tabs within a page doesn't scroll).
@@ -78,13 +86,13 @@ function Shell({
       const arrow = e.altKey && e.key === 'ArrowLeft' && !typingIn(e.target)
       if (bracket || arrow) {
         e.preventDefault()
-        setStack(history.back)
+        goBack()
       }
     }
     const onMouse = (e: MouseEvent): void => {
       if (e.button === 3) {
         e.preventDefault()
-        setStack(history.back)
+        goBack()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -93,7 +101,7 @@ function Shell({
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('mouseup', onMouse)
     }
-  }, [])
+  }, [goBack])
 
   // Menu: File → Print / Save as PDF, Help → Distill guide
   useEffect(

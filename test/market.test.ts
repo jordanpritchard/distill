@@ -275,7 +275,7 @@ describe('Recently viewed', () => {
 
 describe('Back button history', () => {
   const home: Screen = { view: 'home' }
-  const aapl = (tab: 'overview' | 'ask' | 'all' | 'filings'): Screen => ({
+  const aapl = (tab: 'overview' | 'all' | 'filings'): Screen => ({
     view: 'company',
     cik: '0000320193',
     name: 'Apple Inc.',
@@ -286,7 +286,7 @@ describe('Back button history', () => {
     let s: Screen[] = [home]
     for (const next of [
       aapl('overview'),
-      aapl('ask'),
+      aapl('all'),
       aapl('filings'),
       { view: 'prices' } as Screen
     ])
@@ -302,18 +302,18 @@ describe('Back button history', () => {
   })
 
   it('adds no step for the page you are already on, and keeps at most 50 steps', () => {
-    const s = history.push([home], aapl('ask'))
-    expect(history.push(s, aapl('ask'))).toBe(s)
+    const s = history.push([home], aapl('all'))
+    expect(history.push(s, aapl('all'))).toBe(s)
     let long: Screen[] = [home]
     for (let i = 0; i < 80; i++) long = history.push(long, i % 2 ? home : { view: 'guide' })
     expect(long).toHaveLength(history.MAX_HISTORY)
   })
 
   it('"Done" leaves Settings with all its tabs at once', () => {
-    let s: Screen[] = [home, aapl('ask')]
+    let s: Screen[] = [home, aapl('all')]
     for (const tab of ['api', 'prices', 'about'] as const)
       s = history.push(s, { view: 'settings', tab })
-    expect(history.current(history.leave(s))).toEqual(aapl('ask'))
+    expect(history.current(history.leave(s))).toEqual(aapl('all'))
     expect(history.leave([{ view: 'settings', tab: 'api' }])).toEqual([home])
   })
 

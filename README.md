@@ -62,16 +62,17 @@ If Windows says **Smart App Control** blocked Distill, there is no "Run anyway" 
 Distill asks for two things:
 
 1. **Your name and email (required).** The SEC asks every program that downloads its data to say who is using it. Distill sends these only to the SEC, inside each request, and nowhere else.
-2. **An AI key (optional).** You need it only for the **Ask** tab. The dashboard, all reported data and the filings list work without one. You can add a key later in **Settings → API Key**.
+2. **An AI key (optional).** You need it only for **Ask** (the **Ask a question** button on company pages). The dashboard, all reported data and the filings list work without one. You can add a key later in **Settings → API Key**.
 
 Then type a company name, ticker (like `AAPL`) or SEC CIK number, and pick the company. Companies you've opened appear under **Recently viewed** on the start page; click the ✕ on one to remove it.
 
-Each company has four tabs:
+Each company has three tabs:
 
 - **Overview** — the latest annual and quarterly values for revenue, net income, earnings per share, total assets, total liabilities, shareholders' equity, cash, cash from operations and shares outstanding, plus a table of the last 5 years or the last 8 quarters.
-- **Ask** — ask for data in plain English. See [How the Ask tab works](#how-the-ask-tab-works).
 - **All reported data** — every item the company has reported in its financial data. Search for one (for example "dividends" or "research") and click it to see every value, newest first.
 - **Filings** — every SEC filing, with what each form is in plain English, filters, and a 📎 to open it.
+
+To ask for data in plain English, click **Ask a question** at the bottom right of any company page. See [How Ask works](#how-ask-works).
 
 **Getting around:** the **← Back** button at the top left goes back one step, like a web browser, through pages and tabs alike. You can also press **⌘ [** on a Mac or **Alt + ←** on Windows, or use your mouse's back button. Click **Distill** in the top bar to return to the start page.
 
@@ -201,7 +202,11 @@ Model names were checked against each company's documentation on December 21, 20
 3. **Every number has a 📎.** It opens the filing document on sec.gov. When Distill doesn't know the document's file name (this happens with older filings, especially for companies that file very often), it opens the filing's index page instead, which lists that filing's documents. Filings often print tables "in millions", so the same number may look shorter in the document. Point at a number in Distill to see which XBRL item it is.
 4. **Nothing missing is ever calculated.** If a company didn't report a number for a period, Distill says "Not reported". For example, companies don't file a fourth-quarter report, so Distill doesn't compute Q4. It shows the full-year figure and flags it.
 
-### How the Ask tab works
+### How Ask works
+
+Click **Ask a question** at the bottom right of a company page. A panel opens on the right, with the company page still beside it. Type a question, or click one of the examples, and press **Enter**. Your questions and answers stay in the panel, newest at the bottom, until you quit Distill; each company has its own, and **Clear conversation** empties it. Close the panel with **✕**, **Esc** or **← Back**. **Print** and **Save as PDF** on an answer print just that answer, with its question.
+
+Each question is answered on its own: the AI doesn't see your earlier questions, so write each one in full (for example "net income for the last 5 years", not "and net income?").
 
 The AI **never writes a number and never writes the answer.** It only turns your question into a request, such as "revenue and net income, yearly, last 5 years". Distill checks that request, finds the numbers itself, and writes every word on the screen. The panel **⚑ What the AI chose** shows exactly what the AI picked, so you can check it matched your question.
 
@@ -257,7 +262,7 @@ Distill follows the SEC's [fair-access rules](https://www.sec.gov/search-filings
 
 ## Costs
 
-Distill is free and always will be. Live prices are free with Finnhub's free plan. The only possible cost is your AI company's charges for the Ask tab, and only past its free limit. Each question is usually one request to your AI company (two if you allow interpretation, and one more if the AI's first reply can't be used). Because each request includes the names of every data item the company reports, it is larger than a typical chat message; your AI company's pricing page shows what that costs. If Distill says you are **out of credits** or have reached your **free limit**, it shows a button that opens your AI company's billing page.
+Distill is free and always will be. Live prices are free with Finnhub's free plan. The only possible cost is your AI company's charges for Ask, and only past its free limit. Each question is usually one request to your AI company (two if you allow interpretation, and one more if the AI's first reply can't be used). Because each request includes the names of every data item the company reports, it is larger than a typical chat message; your AI company's pricing page shows what that costs. If Distill says you are **out of credits** or have reached your **free limit**, it shows a button that opens your AI company's billing page.
 
 ## Troubleshooting
 

@@ -55,6 +55,8 @@ export interface Services {
   cache: DiskCache
   quotes: QuoteClient
   updates: Updates
+  /** Tests only: sends AI requests to a local fake AI. */
+  testAiFetch?: typeof fetch
 }
 
 export function registerIpc(s: Services): void {
@@ -124,7 +126,7 @@ export function registerIpc(s: Services): void {
     if (!key) throw new AppError('no-api-key', 'No key saved for this provider yet.')
     await complete(
       PROVIDER_BY_ID.get(id)!,
-      { apiKey: key, azureEndpoint: s.settings.azureEndpoint },
+      { apiKey: key, azureEndpoint: s.settings.azureEndpoint, fetchImpl: s.testAiFetch },
       {
         system: 'Reply with the single word OK.',
         user: 'Connection test from Distill.',
@@ -203,7 +205,7 @@ export function registerIpc(s: Services): void {
       }
       return ask({
         spec: PROVIDER_BY_ID.get(id)!,
-        ctx: { apiKey: key, azureEndpoint: s.settings.azureEndpoint },
+        ctx: { apiKey: key, azureEndpoint: s.settings.azureEndpoint, fetchImpl: s.testAiFetch },
         model: c.model,
         info: c.info,
         filings: c.filings,
@@ -254,10 +256,16 @@ export function registerIpc(s: Services): void {
     clipboard.writeText(str(text, 500))
     return true
   })
-  handle('distill:print', () => {
-    s.window()?.webContents.print({ printBackground: true })
-    return true
-  })
+  // Resolves once printing has finished or been cancelled, so the window can put the page back.
+  handle(
+    'distill:print',
+    () =>
+      new Promise<boolean>((resolve) => {
+        const win = s.window()
+        if (!win) return resolve(false)
+        win.webContents.print({ printBackground: true }, (ok) => resolve(ok))
+      })
+  )
   handle('distill:savePdf', async (suggested: unknown): Promise<string | null> => {
     const win = s.window()
     if (!win) return null

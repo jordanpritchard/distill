@@ -1,6 +1,7 @@
 import type { Result } from '../../../shared/types'
 import { api, errorShape, run } from '../lib/api'
 import { useToast } from '../lib/app-context'
+import { printWithin } from '../lib/print'
 
 /** "Export to Excel (CSV)", "Print" and "Save as PDF" buttons. */
 export function TableActions({
@@ -28,14 +29,18 @@ export function TableActions({
           Export to Excel (CSV)
         </button>
       )}
-      <button className="btn small" onClick={() => void api.print()}>
+      <button
+        className="btn small"
+        onClick={(e) => void printWithin(e.currentTarget, () => api.print())}
+      >
         Print
       </button>
       <button
         className="btn small"
-        onClick={async () => {
+        onClick={async (e) => {
+          const button = e.currentTarget
           try {
-            const path = await run(api.savePdf(pdfName))
+            const path = await run(printWithin(button, () => api.savePdf(pdfName)))
             if (path) toast(`Saved: ${path}`)
           } catch (e) {
             toast(errorShape(e).message)

@@ -152,3 +152,20 @@ Plan: ~/.claude/plans/warm-pondering-lamport-of-9f2fcec7-9c7b-4748-9d47-d95c2f96
       gone). Release 1.1.1 is also the first real GitHub auto-update test (Jordan's /Applications copy is 1.1.0;
       the released 1.1.0 build's check against GitHub said "latest version: 1.1.0" before this release).
 - [ ] Live Finnhub check with a real free key (Jordan signs up and pastes it into Distill himself): AAPL, BRK-B
+
+## 11. Distill 1.2 — Ask as a button and side panel on company pages
+Plan: ~/.claude/plans/warm-pondering-lamport-of-9f2fcec7-9c7b-4748-9d47-d95c2f961443.md (approved 2026-12-23;
+Jordan chose: company pages only, big panel from the right, remove the Ask tab, keep a conversation)
+- [x] Conversation store (lib/chat.ts: per company, max 30 turns, one question at a time per company, a cleared
+      conversation drops late answers) — 8 unit tests in test/chat.test.ts
+- [x] "Ask a question" button + panel (views/AskChat.tsx, replaces views/Ask.tsx); Ask tab removed; Esc/✕ close;
+      Back closes the panel first; Settings → Back returns with the panel open — E2E e2e/ask.spec.ts
+- [x] Newest question scrolls to the top of the panel with its answer below — E2E measures it (< 30 px)
+- [x] Print / Save as PDF on an answer prints just that answer (lib/print.ts; print IPC waits for the job) —
+      E2E checks the marks, the print layout, and writes a PDF (screenshots/22) that was reviewed
+- [x] Fake AI for tests (DISTILL_TEST_AI_URL, unpackaged only); every number in both answers = SEC source text;
+      each question sent to the AI on its own; key only in the Authorization header — E2E
+- [x] No sideways scrolling with the panel open at 960×640 / 1200 / 1480 — E2E; screenshots 19–24 reviewed
+- [x] Button restyled after Jordan said the 💬 version "looks too AI": solid blue, plain outline icon (2026-12-23)
+- [x] README (How Ask works), release notes "New in 1.2", key-panel wording; version 1.2.0
+- [ ] Release v1.2.0 (after Jordan OKs the new button)

@@ -2,6 +2,10 @@
 
 Website: **[distill-tool.com](https://distill-tool.com)**
 
+## New in 1.2
+
+- **Ask is now a button on every company page.** Click **Ask a question** at the bottom right and a panel opens beside the company, so there's no tab to switch to. Your questions and answers stay in the panel until you quit Distill (each company has its own), and **Print** on an answer prints just that answer. If you have 1.1, this update installs by itself.
+
 ## New in 1.1.1
 
 - Remove a company from **Recently viewed** on the start page with the ✕ in its corner. (If you have 1.1.0, this update installs by itself.)

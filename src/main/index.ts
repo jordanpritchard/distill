@@ -81,7 +81,24 @@ function start(): void {
     const updates = new Updates((status) =>
       mainWindow?.webContents.send('distill:update-status', status)
     )
-    registerIpc({ window: () => mainWindow, settings, companies, sec, cache, quotes, updates })
+    // Tests may send Ask's AI requests to a local fake AI; never in the installed app.
+    const testAiUrl = !app.isPackaged ? process.env.DISTILL_TEST_AI_URL : undefined
+    const testAiFetch: typeof fetch | undefined = testAiUrl
+      ? (input, init) => {
+          const u = new URL(input instanceof Request ? input.url : String(input))
+          return fetch(new URL(u.pathname + u.search, testAiUrl), init)
+        }
+      : undefined
+    registerIpc({
+      window: () => mainWindow,
+      settings,
+      companies,
+      sec,
+      cache,
+      quotes,
+      updates,
+      testAiFetch
+    })
 
     const createWindow = (): void => {
       const area = screen.getPrimaryDisplay().workAreaSize

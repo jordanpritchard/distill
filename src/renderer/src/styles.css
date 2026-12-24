@@ -17,6 +17,7 @@
   --bad: #a3141b;
   --bad-soft: #fdeceb;
   --radius: 12px;
+  --topbar-h: calc(48px + 1.4rem); /* the top bar's fixed height: its 48px controls plus padding */
   --font:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif;
   color-scheme: light;
@@ -163,6 +164,7 @@ label.field > span {
   position: sticky;
   top: 0;
   z-index: 20;
+  height: var(--topbar-h);
   display: flex;
   align-items: center;
   gap: 0.8rem;
@@ -651,6 +653,144 @@ table.data tbody tr:hover td {
   margin-top: 1rem;
 }
 
+/* The "Ask a question" button on company pages, and the panel it opens on the right. */
+main.page.has-chat {
+  padding-bottom: 7rem; /* room for the bubble below the last row */
+}
+.ask-bubble {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 15;
+  min-height: 56px;
+  padding: 0 1.3rem 0 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-shadow: 0 4px 14px rgba(20, 30, 50, 0.22);
+}
+.ask-bubble:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+.ask-bubble svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chat-panel {
+  position: fixed;
+  top: var(--topbar-h);
+  right: 0;
+  bottom: 0;
+  z-index: 15; /* under the top bar, so its search list still opens on top */
+  width: clamp(36rem, 66vw, 72rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 32px rgba(20, 30, 50, 0.16);
+  animation: chat-in 0.16s ease-out;
+}
+.chat-panel[hidden] {
+  display: none;
+}
+@keyframes chat-in {
+  from {
+    transform: translateX(2.5rem);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel {
+    animation: none;
+  }
+}
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem 0.7rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.chat-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.btn.chat-close {
+  min-width: 48px;
+  padding: 0;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+.chat-thread {
+  position: relative; /* each question measures its place from here */
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1.2rem 1.5rem;
+}
+.chat-empty p {
+  margin-top: 0;
+}
+.chat-panel .examples .btn {
+  min-height: 48px;
+  white-space: normal;
+  text-align: left;
+}
+/* The newest turn is at least as tall as the panel, so its question can sit at the top
+   with the answer filling in below it. */
+.chat-turn:last-child {
+  min-height: 100%;
+}
+.chat-turn:not(:last-child) {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.chat-q {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0 0 1rem auto;
+  padding: 0.7rem 1.1rem;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-composer {
+  border-top: 1px solid var(--line);
+  padding: 0.9rem 1.5rem 1rem;
+  background: var(--soft);
+}
+.chat-composer label.field {
+  margin-bottom: 0.4rem;
+}
+.chat-composer textarea {
+  resize: none;
+}
+.chat-composer .switch {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+@media (max-height: 760px) {
+  .chat-composer .caption {
+    display: none; /* short windows: keep room for the answers */
+  }
+}
+
 /* ── Lists ────────────────────────────────────────────────────── */
 .concept-list {
   list-style: none;
@@ -907,10 +1047,49 @@ dialog::backdrop {
   }
   .no-print,
   .topbar,
+  .update-bar,
   .tabs,
   .icon-btn,
-  .toast {
+  .toast,
+  .ask-bubble,
+  html:not([data-print-scope]) .chat-panel {
     display: none !important;
+  }
+  /* Print or "Save as PDF" on an Ask answer prints just that answer (see lib/print.ts). */
+  html[data-print-scope] main.page > :not(.chat-panel),
+  html[data-print-scope] .chat-turn:not([data-printing]) {
+    display: none !important;
+  }
+  main.page.has-chat {
+    padding: 0;
+  }
+  .chat-panel {
+    position: static;
+    width: auto;
+    border: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .chat-thread {
+    overflow: visible;
+    padding: 0;
+  }
+  .chat-turn,
+  .chat-turn:not(:last-child) {
+    min-height: 0;
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  .chat-q {
+    max-width: none;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .chat-q::before {
+    content: 'Question: ';
   }
   .print-only {
     display: block;

@@ -31,7 +31,7 @@ export function ApiKeyPanel(): React.JSX.Element {
       await run(api.testApiKey(p.id))
       setStatus({
         kind: 'ok',
-        text: `✓ The key works. Distill will use ${p.modelLabel} for the Ask tab.`
+        text: `✓ The key works. Distill will use ${p.modelLabel} for Ask.`
       })
     } catch (e) {
       setStatus({ kind: 'error', error: errorShape(e) })
@@ -71,7 +71,7 @@ export function ApiKeyPanel(): React.JSX.Element {
     <div>
       <h2>API Key</h2>
       <p>
-        Distill uses an AI only to understand your questions in the Ask tab — it never writes or
+        Distill uses an AI only to understand the questions you type into Ask — it never writes or
         changes a number. Choose the AI company you have an account with, then paste your key.
         Everything else in Distill works without a key.
       </p>
